@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="High Society">
+  <rect width="32" height="32" rx="7" fill="#F5EFE4"/>
+  <g transform="translate(16,16)" fill="none" stroke="#BF3025" stroke-width="2.4" stroke-linecap="round">
+    <circle cx="0" cy="0" r="5.2" fill="#BF3025" stroke="none"/>
+    <path d="M0 -10.4V-7.2M0 7.2V10.4M-7.35 -7.35l2.26 2.26M5.09 5.09l2.26 2.26M-10.4 0H-7.2M7.2 0H10.4M-7.35 7.35l2.26 -2.26M5.09 -5.09l2.26 -2.26"/>
+  </g>
+</svg>

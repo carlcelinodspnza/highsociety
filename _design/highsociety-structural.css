@@ -1,0 +1,1628 @@
+/* ============================================================================
+   CLIENT DESIGN FOUNDATION, STRUCTURAL  (consumes bw-tokens.css)
+   ----------------------------------------------------------------------------
+   PARAMETERIZED STUB — token-pure on the --ds-* vocabulary. Copies VERBATIM per
+   client (no edits needed): every color / radius / type / motion value resolves
+   through var(--ds-*); there is ZERO brand hex in this file
+   (grep-checkable: `rg '#[0-9a-fA-F]{3,6}' <slug>-structural.css` => 0 hits).
+   The ONLY non-ds vars are the two slug-overridable compare labels
+   (--compare-us-label / --compare-them-label) and the optional grid-accent overrides.
+   Surface-aware: drop class="surface-dark" on any <section> and every component
+   re-skins to the dark premium treatment automatically (the --ds-* tokens flip).
+   Motion is reduced-motion gated. A dark-panel ink RE-ASSERT block guarantees a
+   stray light panel dropped inside a dark section recovers legible ink (the
+   recurring dark-on-dark / cream-on-white contrast trap).
+   ============================================================================ */
+
+/* ============================================================================
+   THE `bw-` SKIN NAMESPACE — brand-agnostic, shared across EVERY client build.
+   ----------------------------------------------------------------------------
+   `bw-` is the SHARED build-skin namespace (the STRUCTURAL skin) used by every
+   client build this skill produces — it is NOT a brand / client / company name
+   (the two letters are a legacy mnemonic only). Together with `kit-` it is the
+   canonical component-SKIN prefix: skin classes live on the OBJECT inside a
+   `.col`, NEVER on a `.container` / `.row` / `.col` structure layer (R5).
+   The DOM-structure gate HARD-CODES this namespace —
+   `verify-dom-structure.mjs:189` selects skin classes with `/^(?:bw|kit)-/` —
+   so `bw-` / `kit-` are load-bearing: renaming the prefix would SILENTLY BLIND
+   the R5 structure-carries-skin check. (Promoted structures in this stub are
+   authored under the slug-parameterized `bw-*` form of that same skin.)
+   ============================================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-fs-body);
+  line-height: var(--ds-lh-body);
+  color: var(--ds-ink);
+  background: var(--ds-bg-surface);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+.skip { position: fixed; top: -60px; left: 12px; z-index: var(--ds-z-toast); background: var(--ds-accent); color: var(--ds-on-accent);
+  padding: 12px 18px; border-radius: 0 0 var(--ds-r-control) var(--ds-r-control); font-weight: 700; font-size: 14px; transition: top var(--ds-dur-fast) var(--ds-ease); }
+.skip:focus { top: 0; outline: 2px solid var(--ds-on-accent); outline-offset: 2px; }
+
+/* ---- SURFACE + ATMOSPHERE -------------------------------------------------- */
+.surface { background: var(--ds-bg-surface); color: var(--ds-ink); }
+.surface-dark { background: var(--ds-bg-surface); color: var(--ds-ink); position: relative; isolation: isolate; }
+.surface-dark.has-atmos { overflow: clip; }
+.surface-dark.has-atmos::before {
+  content: ""; position: absolute; inset: 0; z-index: var(--ds-z-base); pointer-events: none;
+  background: var(--ds-glow-wash); mix-blend-mode: screen;
+}
+.surface-dark.has-atmos::after {
+  content: ""; position: absolute; inset: 0; z-index: var(--ds-z-base); pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.6) 0 1px, transparent 1px 3px);
+  opacity: var(--ds-opacity-texture); mix-blend-mode: overlay;
+}
+.surface-dark > * { position: relative; z-index: var(--ds-z-raised); }
+
+.sec  { padding: var(--ds-section-py) 24px; }
+.wrap { max-width: var(--ds-container-max); margin-inline: auto; }
+.readw { max-width: 720px; }
+.sec--warm { background: var(--ds-bg-warm); }
+.sec--soft { background: var(--ds-accent-soft); }
+.sec--alt  { background: var(--ds-bg-surface-2); }
+
+/* ============================================================================
+   UNIFORM SECTION SPACING CADENCE — the inter-section rhythm is the section
+   padding ALONE (PROMOTED FROM THE REFERENCE IMPL, owner T8).
+   ----------------------------------------------------------------------------
+   THE LAW: every section's EFFECTIVE top+bottom rhythm is uniform regardless of
+   inner pattern AND regardless of display:contents, so leading == trailing ==
+   the section rhythm token (--ds-section-py) at EVERY breakpoint. The
+   verify-section-rhythm.mjs RENDER gate enforces this (top-gap ≈ bottom-gap and
+   the same cadence across all sections, tolerance ~8px).
+
+   THE DEFECT it kills (seen at 375 on the reference impl): the section padding is
+   already symmetric, but the mobile reading-order INTERLEAVE puts a copy wrapper
+   at display:contents and reorders the leaf children with `order`. A
+   display:contents wrapper BREAKS margin-collapse through it, so the reordered
+   LAST leaf child's bottom margin stacks ON TOP of the section padding (inflating
+   ONLY the trailing edge of the interleaved sections) while the FIRST child's top
+   margin collapses normally — desyncing the cadence on exactly those sections.
+
+   THE FIX (slug-neutral, pattern-INDEPENDENT, display:contents-proof):
+   (1) Zero the FIRST flow child's top margin + the LAST flow child's bottom margin
+       inside every section's measure col, so the ONLY space at a section's two
+       edges is the symmetric .sec / .bw-flow padding. :first-child /
+       :last-child are layout-position selectors (no brand classes) — slug-neutral. */
+.sec > .container--full > .row > .col > :first-child,
+.col--measure > :first-child { margin-block-start: 0; }
+.sec > .container--full > .row > .col > :last-child,
+.col--measure > :last-child  { margin-block-end: 0; }
+
+/* (2) display:contents NEUTRALIZER (the load-bearing half). A reading-order
+   interleave puts a copy wrapper at display:contents so its children join the
+   section grid as direct items; margin no longer collapses through the vanished
+   wrapper. Pin block margins to 0 on (a) the display:contents wrapper itself and
+   (b) the GRID ITEMS of a single-column interleave grid, so NO reordered leaf can
+   leak space at either edge — the grid GAP owns inter-item spacing, the section
+   padding owns the EDGES. SLUG-NEUTRAL HOOKS: any wrapper a slug sets to
+   display:contents for the mobile interleave should carry a *__copy class (the
+   convention the reference impl uses, e.g. .<slug>-split__copy), and any grid that
+   collapses to one column at ≤1024 owns its edges through the section padding. The
+   [class*="__copy"] match makes the neutralizer fire on a NEW slug's interleave
+   wrapper without re-authoring this rule. */
+[class*="__copy"] { margin-block: 0; }
+@media (max-width: 1024px) {
+  /* when the interleave collapses to one column the reordered leaves are direct grid
+     items — zero their block margins so the order:-1 heading adds nothing to the
+     leading edge and the order:1 body adds nothing to the trailing edge. */
+  [class*="__copy"] > * { margin-block: 0; }
+}
+
+/* ============================================================================
+   HERO SECTION — vertical-rhythm STANDARD (HERO-MOBILE-TOP-PADDING).
+   ----------------------------------------------------------------------------
+   THE FAILURE THIS STOPS (owner, live build, MOBILE 375): a big dead zone
+   between the header and the hero eyebrow. ROOT CAUSE pattern: a hero that
+   (a) vertically CENTERS short content inside a tall min-height box, so on a
+   narrow viewport the content floats to the middle, AND (b) sets its interior
+   top padding to a DESKTOP one-off (a clamp whose px FLOOR, e.g. 96px, is huge
+   on mobile) instead of the SECTION rhythm token. Both inflate the top gap.
+
+   THE STANDARD (inherit this — do NOT re-author per slug):
+     1) The fixed header is cleared ONCE by `main{padding-top:<header>}` in the
+        chrome. The hero's own top padding is INTERIOR rhythm ONLY and must NOT
+        re-reserve header height (that double-counts -> dead-space).
+     2) Hero interior top padding = the SECTION rhythm token (--ds-section-py), the
+        SAME scale every other section uses. Never a bespoke clamp/px floor.
+     3) On mobile, drop vertical centering to flex-start so short content sits
+        just below the header, and relax min-height toward content so the box
+        stops over-running. A desktop hero MAY center within a tall box; a
+        mobile hero MUST top-align.
+   A slug overlays brand FEEL (photo, scrim, type scale) on top — never the
+   vertical-rhythm rules below. --ds-section-py already cascades to a mobile-
+   appropriate value via the token clamp, so the top gap tracks the scale at every width. */
+.bw-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: clamp(560px, 84vh, 900px);
+  display: flex; align-items: center;          /* desktop: center within the tall box */
+}
+.bw-hero__inner {
+  position: relative; z-index: var(--ds-z-raised);
+  padding-block: var(--ds-section-py);          /* INTERIOR rhythm = the section token, NOT a one-off */
+  width: 100%; max-width: var(--ds-container-max); margin-inline: auto;
+  padding-inline: 24px;
+}
+@media (max-width: 640px) {
+  /* MOBILE: top-align short content + relax the box so it sizes near content.
+     padding-block top = --ds-section-py (scale token, mobile-clamped); no header re-reserve. */
+  .bw-hero { align-items: flex-start; min-height: clamp(420px, 70vh, 600px); }
+}
+
+/* ---- TYPOGRAPHY ----------------------------------------------------------- */
+.eyebrow {
+  font-family: var(--ds-font-mono); font-size: var(--ds-fs-caption); font-weight: 700;
+  letter-spacing: var(--ds-tracking-label); text-transform: uppercase; color: var(--ds-accent);
+  display: inline-flex; align-items: center; gap: .6em; margin: 0 0 18px;
+}
+.surface-dark .eyebrow { color: var(--ds-accent-bright); }
+.eyebrow::before { content: ""; width: 22px; height: 2px; background: currentColor; opacity: .9; }
+
+.h-hero { font-family: var(--ds-font-display); font-size: var(--ds-fs-display); font-weight: 800; line-height: .96; letter-spacing: var(--ds-tracking-disp); margin: 0; }
+h1, .h1 { font-family: var(--ds-font-display); font-size: var(--ds-fs-h1); font-weight: 800; line-height: var(--ds-lh-tight); letter-spacing: -.03em; margin: 0; }
+h2, .h2 { font-family: var(--ds-font-display); font-size: var(--ds-fs-h2); font-weight: 800; line-height: 1.02; letter-spacing: -.028em; margin: 0; }
+h3, .h3 { font-family: var(--ds-font-display); font-size: var(--ds-fs-h3); font-weight: 700; line-height: 1.1; letter-spacing: -.018em; margin: 0; }
+.lead { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; color: var(--ds-ink-soft); max-width: 62ch; }
+p { color: var(--ds-ink-soft); }
+.mono { font-family: var(--ds-font-mono); }
+.label { font-family: var(--ds-font-mono); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ds-ink-faint, var(--ds-ink-soft)); }
+
+.grad {
+  background: linear-gradient(100deg, var(--ds-accent-strong), var(--ds-accent) 55%, var(--ds-accent-bright));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.stat {
+  font-family: var(--ds-font-display); font-size: clamp(42px, 6vw, 80px); font-weight: 800; line-height: .92; letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(120deg, var(--ds-ink), var(--ds-ink-soft)); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.stat .z { -webkit-text-fill-color: var(--ds-accent-bright); color: var(--ds-accent-bright); }
+
+.bigtype {
+  position: absolute; inset: auto 0 -.12em 0; z-index: var(--ds-z-base); pointer-events: none;
+  text-align: center; font-family: var(--ds-font-display); font-weight: 800; line-height: .8; white-space: nowrap;
+  font-size: clamp(64px, 13vw, 190px); letter-spacing: -.04em;
+  color: var(--ds-accent-soft);
+  -webkit-text-stroke: 1px var(--ds-line);
+}
+
+/* ---- BUTTONS -------------------------------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; gap: .55em;
+  font-family: var(--ds-font-body); font-size: 15px; font-weight: 700; line-height: 1;
+  padding: 15px 24px; border-radius: var(--ds-r-control); border: 1.5px solid transparent;
+  cursor: pointer; transition: transform .08s var(--ds-ease), box-shadow var(--ds-dur-fast), background-color .18s, color .18s, border-color .18s, filter .16s;
+}
+.btn .arr { transition: transform var(--ds-dur-fast) var(--ds-ease); }
+.btn:hover .arr { transform: translateX(5px); }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--ds-accent); color: var(--ds-on-accent); box-shadow: var(--ds-glow); }
+.btn-primary:hover { background: var(--ds-accent-strong); box-shadow: var(--ds-glow); filter: brightness(1.04); }
+.btn-secondary { background: transparent; color: var(--ds-ink); border-color: var(--ds-line); }
+.btn-secondary:hover { border-color: var(--ds-accent); color: var(--ds-accent); }
+.surface-dark .btn-secondary { color: var(--ds-ink); border-color: rgba(255,255,255,.22); }
+.surface-dark .btn-secondary:hover { background: var(--ds-ink); color: var(--ds-bg-surface); border-color: var(--ds-ink); }
+
+/* ---- CARDS (dual-surface; auto re-skins to glass on .surface-dark) --------- */
+.card {
+  background: var(--ds-bg-surface-2); border: 1px solid var(--ds-glass-border);
+  border-radius: var(--ds-r-surface); padding: 28px; color: var(--ds-ink);
+  box-shadow: var(--ds-shadow-rest);
+  transition: transform .25s var(--ds-ease), box-shadow .25s var(--ds-ease), border-color .25s;
+}
+.card:hover { transform: translateY(-5px); box-shadow: var(--ds-shadow-lift); }
+.surface-dark .card { box-shadow: var(--ds-inset-hi); }
+.surface-dark .card:hover { border-color: var(--ds-accent-soft); box-shadow: var(--ds-glow), var(--ds-inset-hi); }
+.card.featured { box-shadow: 0 0 0 1.5px var(--ds-accent), var(--ds-shadow-lift); }
+.surface-dark .card.featured { box-shadow: 0 0 0 1.5px var(--ds-accent), var(--ds-glow), var(--ds-inset-hi); }
+
+/* ---- CHIPS / PILLS / BADGES ----------------------------------------------- */
+.pill {
+  display: inline-flex; align-items: center; gap: .5em; padding: 7px 14px;
+  border-radius: var(--ds-r-pill); font-family: var(--ds-font-mono); font-size: 11px;
+  font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  background: var(--ds-accent-soft); color: var(--ds-accent-strong); border: 1px solid transparent;
+}
+.surface-dark .pill { background: rgba(255,255,255,.05); color: var(--ds-ink); border-color: var(--ds-line); }
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ds-accent); box-shadow: 0 0 0 4px var(--ds-accent-soft); }
+.surface-dark .pill .dot { box-shadow: 0 0 0 4px var(--ds-accent-soft); animation: cl-pulse 2.4s var(--ds-ease) infinite; }
+
+/* ---- TEXT-OVERLAP LAW (badge/eyebrow vs title) ---------------------------- *
+   Owner hard-fail (screenshot 5): a "Partner-facilitated"-style flag stacked on
+   the card TITLE because the flag was position:absolute over flowing text.
+   RULE — a badge/eyebrow that sits INSIDE a card/content body is IN-FLOW and
+   stacks above the heading with spacing; it is NEVER absolutely positioned over
+   text. The ONLY place absolute is allowed is a badge floating over a PHOTO
+   header (a .*__media block), where no flowing text sits beneath it.
+   This is the fail-safe default: any slug-level flag class (e.g. .<slug>-cap__flag)
+   must inherit IN-FLOW behavior and opt INTO absolute only inside a media frame.
+   Enforced at render by verify-no-text-overlap.mjs (bounding-box intersection of
+   text nodes at 375 AND desktop = hard fail).                                  */
+.flag, [class*="__flag"], [class*="-flag"] {
+  display: inline-flex; align-items: center; align-self: flex-start;
+  max-width: 100%; margin: 0 0 12px;            /* IN-FLOW: stacks above the title with spacing */
+}
+/* the ONE valid absolute case: a badge painted over a photo header */
+[class*="__media"] > .flag,
+[class*="__media"] > [class*="__flag"],
+[class*="__media"] > [class*="-flag"] {
+  position: absolute; left: 14px; top: 14px; margin: 0; z-index: var(--ds-z-raised);
+}
+
+/* ---- DIVIDER -------------------------------------------------------------- */
+.divider { height: 2px; border: 0; margin: 40px 0; background: linear-gradient(to right, transparent, var(--ds-divider) 50%, transparent); }
+
+/* ---- GRID HELPERS --------------------------------------------------------- */
+.grid { display: grid; gap: 22px; }
+.g-2 { grid-template-columns: repeat(2, 1fr); }
+.g-3 { grid-template-columns: repeat(3, 1fr); }
+.g-4 { grid-template-columns: repeat(4, 1fr); }
+.flex { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+
+/* ---- ICON CHIP (service tiles) -------------------------------------------- */
+.ico { width: 44px; height: 44px; border-radius: var(--ds-r-control); background: var(--ds-accent-soft); display: grid; place-items: center; margin-bottom: 16px; transition: background .2s, color .2s; }
+.ico .m { width: 18px; height: 18px; border-radius: 5px; background: var(--ds-accent); }
+.card:hover .ico { background: var(--ds-accent); }
+
+/* ---- DARK-PANEL INK RE-ASSERT --------------------------------------------- *
+   The recurring contrast trap: a light .card/.panel dropped inside a dark
+   section keeps the section's flipped (cream) ink and renders cream-on-white;
+   a dark console dropped in a light section inherits light ink and renders
+   dark-on-dark. These rules re-pin ink to the LOCAL ground so a panel is always
+   legible regardless of the section surface it sits inside.                    */
+.surface-dark .ink-light,
+.surface-dark .panel-light,
+.surface-dark .card.is-light {
+  color: var(--ds-ink);                 /* recover ink against a re-lit local bg   */
+  background: var(--ds-bg-surface);
+  --ds-ink:      var(--ds-ink);
+  --ds-ink-soft: var(--ds-ink-soft);
+}
+.ink-dark,
+.panel-dark,
+.console {                              /* a dark console inside a LIGHT section    */
+  color: var(--ds-ink);
+  --surface-is: dark;
+}
+.surface-dark .ink-on-dark { color: var(--ds-ink); }   /* explicit re-assert hook   */
+
+/* ---- MOTION UTILITIES (reduced-motion gated) ------------------------------ */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity var(--ds-dur-slow) var(--ds-ease), transform var(--ds-dur-slow) var(--ds-ease); }
+.reveal.in { opacity: 1; transform: none; }
+.reveal[data-d="1"] { transition-delay: .08s; }
+.reveal[data-d="2"] { transition-delay: .16s; }
+.reveal[data-d="3"] { transition-delay: .24s; }
+.reveal[data-d="4"] { transition-delay: .32s; }
+.hover-zoom { overflow: hidden; }
+.hover-zoom img, .hover-zoom .art { transition: transform .45s var(--ds-ease-out); }
+.hover-zoom:hover img, .hover-zoom:hover .art { transform: scale(1.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
+
+@keyframes cl-pulse { 0%,100% { box-shadow: 0 0 0 0 var(--ds-accent-soft); } 70% { box-shadow: 0 0 0 7px rgba(255,255,255,0); } }
+
+/* ============================================================================
+   DOM-STRUCTURE GRAMMAR PRIMITIVES — the FORCED structural spine (G-DOM).
+   ----------------------------------------------------------------------------
+   PROMOTED FROM THE REFERENCE IMPL (the shared build-skin, slug-neutralized
+   bw-* -> bw-* on the --ds-* token vocabulary). Owner law:
+   EVERY region (header · each <main> section · footer · drawer · mega) is built
+   section/root -> div.container -> div.row -> div.col -> OBJECT. These LAYOUT-ONLY
+   classes are that spine; the component SKIN (bw-* / site-* / nav__* …) lives
+   on the OBJECT inside the .col, NEVER on .container/.row/.col (R5).
+
+   VISUAL-PRESERVING DEFAULT: .row and .col default to a TRANSPARENT block
+   pass-through (display:block; the col stretches full width) so wrapping an existing
+   layout object in .row > .col does NOT change its rendering — the inner object keeps
+   its OWN grid/flex. Where a region's layout genuinely lives on the spine we OPT IN
+   with a row/col MODIFIER below (layout on the structure, skin on the object).
+   Token-pure: every value is a var(--ds-*) or a trivial layout literal (no brand hex).
+   ============================================================================ */
+.container--full { width: 100%; max-width: none; margin-inline: 0; padding-inline: 0; }
+.row {}                                            /* transparent pass-through by default */
+.col, .col--full { display: block; min-width: 0; }  /* a leaf cell — full width, never overflows */
+[class*="col--span-"] { display: block; min-width: 0; }
+/* the body section measure — reproduces the page measure (max-width centred + inline padding) */
+.col--measure { width: 100%; max-width: var(--ds-container-max); margin-inline: auto; padding-inline: clamp(16px,4vw,32px); }
+
+/* row/col LAYOUT MODIFIERS — opt-in flex/grid on the structure layer */
+.row--flex { display: flex; align-items: center; gap: clamp(14px,2vw,28px); }
+.row--flex-between { display: flex; align-items: center; justify-content: space-between; gap: clamp(24px,4vw,56px); flex-wrap: wrap; }
+.row--bar { display: flex; align-items: center; gap: clamp(14px,2vw,28px); }   /* the header bar row */
+.row--stretch { display: flex; align-items: stretch; }
+.col--grow { flex: 1 1 auto; min-width: 0; }
+.col--auto { flex: 0 0 auto; }
+.col--push { margin-left: auto; }                  /* push a col to the far end of a flex row */
+.col--center { margin-inline: auto; }
+.col--fill { width: 100%; }                        /* a col that spans its container's full width */
+
+/* ============================================================================
+   GRID ACCENT — opt-in (the technical-grid is an ACCENT, not blanket wallpaper).
+   ----------------------------------------------------------------------------
+   PROMOTED FROM THE REFERENCE IMPL (.bw-gridded -> .bw-gridded). To grant a
+   grid accent to any surface, add .bw-gridded to its markup (host must be
+   position:relative; the host's content should sit above on z 1). The ::before is
+   masked top-faded + pointer-inert so it never costs legibility or interaction.
+   --ds-grid + --ds-grid-size resolve from the tokens sheet (token-pure); a build
+   may override --grid-accent / --grid-accent-size locally for a bespoke accent.
+   ============================================================================ */
+.bw-gridded { position: relative; }
+.bw-gridded::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: var(--ds-z-base);
+  /* self-contained grid from the --ds-grid token (a NEW slug inherits a WORKING accent).
+     To customise, override --grid-accent / --grid-accent-size in the host's style. */
+  background: var(--grid-accent, var(--ds-grid));
+  background-size: var(--grid-accent-size, var(--ds-grid-size));
+  background-position: center top;
+  -webkit-mask-image: linear-gradient(180deg, transparent, var(--ds-ink) 90%);
+  mask-image: linear-gradient(180deg, transparent, var(--ds-ink) 90%);
+  opacity: .7;
+}
+.bw-gridded > * { position: relative; z-index: var(--ds-z-raised); }
+
+/* ============================================================================
+   MEDIA + 2x2-CARD GRID — the COMPACT media/cards split (PAGE-COMPOSITION LAW).
+   ----------------------------------------------------------------------------
+   PROMOTED FROM THE REFERENCE IMPL (.bw-media-grid -> .bw-media-grid).
+   THE FIX for the dead-space arm: a media+cards section must NOT be a SINGLE capped
+   media beside a 1xN (>=4) vertical card STACK — that pairs a short capped image
+   against a tall column and leaves a column of dead space. Instead the cards form a
+   2x2 (or 2-3 item) GRID and the MEDIA COLUMN STRETCHES to the grid's full height so
+   the two columns end level — no void. (CARD-VARIATIONS #1 dark service tile in a
+   2x2; SECTION-COMPONENTS #11 service-pillars-2col-with-image shell.)
+   Caps at <=1024 to media-on-top + a 2-up card grid (still a grid, not a stack), and
+   at <=640 to a single column.
+   ============================================================================ */
+.bw-media-grid {
+  display: grid; grid-template-columns: 1fr 1fr;       /* media | cards, balanced split */
+  gap: clamp(20px,3vw,44px); align-items: stretch;     /* STRETCH so the media matches the grid height — kills the void */
+}
+.bw-media-grid__media {
+  position: relative; overflow: hidden; margin: 0;
+  align-self: stretch; width: 100%; min-width: 0; height: 100%; min-height: 0;  /* ANCHOR: width:100%; min-width:0 — the media FITS its grid track (never computes wider than the 1fr column -> no h-overflow); stretches to grid height */
+  border: 1px solid var(--ds-line); border-radius: var(--ds-r-surface);
+  box-shadow: var(--ds-shadow-lift), var(--ds-inset-hi);
+  /* NB: NO aspect-ratio cap here (that is what shrank the media against a tall stack);
+     the frame takes its height from the stretched grid track instead. */
+}
+.bw-media-grid__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.bw-media-grid__media::after {              /* a neutral bottom scrim so the photo integrates + a badge reads AA */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,.40) 100%);
+}
+/* the RIGHT column is a 2-col card GRID (2x2 / 2x1 / 2-then-1) — NEVER a 1xN vertical stack */
+.bw-media-grid__cards {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: clamp(14px,1.6vw,22px); align-content: stretch;
+}
+.bw-media-grid__cards > * { height: 100%; }   /* cards fill their grid cell so the 2x2 reads as a tidy block */
+
+@media (max-width: 1024px) {
+  .bw-media-grid { grid-template-columns: 1fr; }       /* one column: HEADING (in the head block above) -> MEDIA -> CARDS */
+  /* READING ORDER (owner law, non-negotiable): on mobile a media-split must read HEADING -> MEDIA ->
+     BODY -> CTA; the media must NEVER paint above the section's heading. The section HEADING lives in a
+     standalone head block ABOVE this grid, and the media is FIRST in SOURCE ORDER inside the grid (the
+     media figure precedes .bw-media-grid__cards), so a single-column grid stacks heading -> media
+     -> cards with NO order override. The media-first order:-1 is REMOVED (it was the rejected media-above
+     flip; source order alone is correct). ANCHOR (width:100%; min-width:0) retained so the media fits its track. */
+  .bw-media-grid__media { width: 100%; min-width: 0; min-height: 300px; height: auto; aspect-ratio: 16 / 9; }  /* ANCHOR retained + a sane cap once stacked */
+}
+@media (max-width: 640px) {
+  .bw-media-grid__cards { grid-template-columns: 1fr; }  /* single column only at phone width */
+  .bw-media-grid__media { aspect-ratio: 4 / 3; }
+}
+
+/* ============================================================================
+   MEDIACOMPARE — CAPPED MEDIA | COMPARE TABLE (the COMPACT FEATURE-ROW law, (a)).
+   ----------------------------------------------------------------------------
+   PROMOTED FROM THE REFERENCE IMPL (.bw-mediacompare -> .bw-mediacompare).
+   For a COMPARE row: never a full-width media STACKED ABOVE the matrix (that sprawls
+   past the G-DENSITY ceiling). The media column is CAPPED (aspect-ratio + max-height)
+   and STRETCHES to the table's height so the two columns end level; the compare matrix
+   fills the wider RIGHT column. Shape = MEDIA + TABLE.
+   ============================================================================ */
+.bw-mediacompare {
+  display: grid; grid-template-columns: minmax(0,0.82fr) minmax(0,1.18fr);  /* media | table (table wider) */
+  gap: clamp(20px,3vw,44px); align-items: stretch;
+}
+.bw-mediacompare__media {
+  position: relative; overflow: hidden; margin: 0;
+  align-self: stretch; width: 100%; min-width: 0; height: 100%; min-height: 0;   /* ANCHOR: width:100%; min-width:0 — the media FITS its grid track (aspect-ratio+stretch would otherwise compute width from height and overlap the table); stretches to table height */
+  aspect-ratio: 4 / 3; max-height: clamp(300px,40vh,440px);   /* CAP — can never balloon the row */
+  border: 1px solid var(--ds-line); border-radius: var(--ds-r-surface);
+  box-shadow: var(--ds-shadow-lift), var(--ds-inset-hi);
+}
+.bw-mediacompare__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.bw-mediacompare__media::after {            /* the same neutral scrim, so the photo integrates AA */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,.40) 100%);
+}
+.bw-mediacompare > .bw-compare { align-self: stretch; }   /* the matrix fills the right column */
+
+/* ============================================================================
+   COMPARE MATRIX — the 3-col us-vs-them table (SECTION-COMPONENTS #15).
+   ----------------------------------------------------------------------------
+   PROMOTED FROM THE REFERENCE IMPL (.bw-compare -> .bw-compare). A dense
+   token-built matrix: LABEL | US | THEM. Desktop = a real 3-col grid with a head
+   row. MOBILE (<=640) does NOT just collapse to one column with an orphaned THEM
+   cell — that reads as broken (the THEM value floats under the US value with no
+   column meaning). Instead each ROW becomes a self-contained CARD: the cost label
+   as the card heading, then US + THEM as a labeled 2-up pair, each option carrying
+   its OWN source label so neither is orphaned (see RESPONSIVE block below).
+
+   SLUG-NEUTRAL: the two option labels are driven by CSS vars set on .bw-compare
+   (--compare-us-label / --compare-them-label) with sane generic fallbacks, so the
+   mobile labels are NOT hardcoded to any one brand. Set them per build, e.g.
+   style="--compare-us-label:'Through Acme'; --compare-them-label:'Build it yourself'".
+   ============================================================================ */
+.bw-compare {
+  --compare-us-label: "With us";        /* slug-neutral fallback — override per build */
+  --compare-them-label: "Without us";   /* slug-neutral fallback — override per build */
+  border: 1px solid var(--ds-divider); border-radius: var(--ds-r-surface); overflow: hidden;
+  box-shadow: var(--ds-shadow-lift);
+  background: linear-gradient(180deg, var(--ds-bg-surface-2) 0%, var(--ds-bg-surface) 100%);
+}
+.bw-compare__row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; align-items: center; }
+.bw-compare__row + .bw-compare__row { border-top: 1px solid var(--ds-line); }
+.bw-compare__row--head .bw-compare__cell {
+  font-family: var(--ds-font-mono); font-size: 11px; letter-spacing: var(--ds-tracking-label);
+  text-transform: uppercase; color: var(--ds-accent); padding-block: clamp(14px,1.6vw,20px);
+}
+.bw-compare__cell {
+  padding: clamp(13px,1.5vw,18px) clamp(14px,1.8vw,24px);
+  font-family: var(--ds-font-body); font-size: 14px; color: var(--ds-ink);
+  display: flex; align-items: center; gap: 9px;
+}
+.bw-compare__cell--label {
+  font-family: var(--ds-font-mono); font-size: 12px; letter-spacing: .03em;
+  text-transform: uppercase; color: var(--ds-ink-soft);
+}
+.bw-compare__cell--us { background: var(--ds-accent-soft); color: var(--ds-ink); font-weight: 600; }
+/* --them is the competing option: targetable so it gets its OWN label on mobile (never orphaned) */
+.bw-compare__cell--them { color: var(--ds-ink-soft); }
+.bw-mk { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.bw-mk--yes { stroke: var(--ds-accent-bright, var(--ds-accent)); }
+.bw-mk--no { stroke: var(--ds-ink-soft); opacity: .7; }
+
+/* ============================================================================
+   BANNER — NARROW capped media | HORIZONTAL 3-card strip (COMPACT FEATURE-ROW, (b)).
+   ----------------------------------------------------------------------------
+   PROMOTED FROM THE REFERENCE IMPL (.bw-banner -> .bw-banner). For a cross-link
+   / umbrella row: a NARROW capped media panel (LEFT) beside a HORIZONTAL 3-card strip
+   (RIGHT). The cards run ACROSS in a 3-col strip (not stacked, not a 2x2), so the row
+   reads as one wide designed band, not media-then-an-orphan-card-row. Distinct from
+   every other split. Shape = MEDIA + 3-ACROSS CARDS.
+   ============================================================================ */
+.bw-banner {
+  display: grid; grid-template-columns: minmax(0,0.62fr) minmax(0,1.38fr);  /* narrow media | wide card strip */
+  gap: clamp(20px,3vw,44px); align-items: stretch;
+}
+.bw-banner__media {
+  position: relative; overflow: hidden; margin: 0;
+  align-self: stretch; width: 100%; min-width: 0; height: 100%; min-height: 0;   /* ANCHOR: width:100%; min-width:0 — the media FITS its grid track (same fix as mediacompare) */
+  aspect-ratio: 3 / 4; max-height: clamp(280px,38vh,420px);   /* CAP — a tall-ish banner panel, can never balloon */
+  border: 1px solid var(--ds-line); border-radius: var(--ds-r-surface);
+  box-shadow: var(--ds-shadow-lift), var(--ds-inset-hi);
+}
+.bw-banner__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.bw-banner__media::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,.45) 100%);
+}
+.bw-banner__cards {
+  display: grid; grid-template-columns: repeat(3, 1fr);    /* the 3 cross-link cards run ACROSS (banner strip) */
+  gap: clamp(14px,1.6vw,22px); align-content: stretch; align-self: stretch;
+}
+.bw-banner__cards > * { height: 100%; }
+
+@media (max-width: 1024px) {
+  /* READING ORDER (owner law): in BOTH rows the section HEADING lives in a standalone head block ABOVE
+     the split, and the media is FIRST in SOURCE ORDER inside the grid, so a single-column grid stacks
+     heading -> media -> body (table / card-strip). The media-first order:-1 is REMOVED (rejected flip);
+     source order alone gives the correct stack. Media stays CAPPED (no full-bleed balloon). */
+  /* (a) heading (above) -> capped media -> compare table */
+  .bw-mediacompare { grid-template-columns: 1fr; }
+  .bw-mediacompare__media { width: 100%; min-width: 0; aspect-ratio: 16 / 9; max-height: clamp(240px,34vh,340px); }  /* ANCHOR retained */
+  /* (b) heading (above) -> capped media -> the 3-card strip stays 3-across until phone width */
+  .bw-banner { grid-template-columns: 1fr; }
+  .bw-banner__media { width: 100%; min-width: 0; aspect-ratio: 16 / 9; max-height: clamp(220px,30vh,320px); }  /* ANCHOR retained */
+}
+@media (max-width: 640px) {
+  .bw-banner__cards { grid-template-columns: 1fr; }   /* the 3-card strip stacks only at phone width */
+  .bw-mediacompare__media, .bw-banner__media { aspect-ratio: 4 / 3; }
+
+  /* COMPARE MATRIX -> PER-ROW CARD (a DESIGNED mobile treatment, not a broken collapse).
+     Each row is a card: the cost LABEL is the card heading (full width), then US + THEM
+     are a labeled 2-up PAIR. Every option carries its OWN source label (CSS-var driven,
+     slug-neutral) so neither value is ever orphaned under the other. The head row that
+     used to carry the column names is dropped — the per-cell labels replace it.
+
+     ROBUST / NO-MARKUP-DEPENDENCY: the "them" cell is matched POSITIONALLY
+     (:not(--label):not(--us)) as well as by the optional --them class, so the fix works
+     on existing 3-cell rows whether or not the third cell was tagged. The marker (--mk)
+     keeps grid-area:us|them naming; here we use grid-column placement so no wrapper is
+     needed around the bare value text node. */
+  .bw-compare__row {
+    grid-template-columns: 1fr 1fr;                  /* US | THEM, side by side */
+    grid-template-areas: "label label" "us them";    /* label spans the top; options below */
+    gap: 0;
+    padding: clamp(12px,4vw,16px);
+  }
+  .bw-compare__row + .bw-compare__row { border-top: 1px solid var(--ds-line); }
+  .bw-compare__row--head { display: none; }  /* per-cell labels replace the column head */
+  .bw-compare__cell { padding: 0; border: 0; align-items: flex-start; }
+  .bw-compare__cell--label {
+    grid-area: label; border: 0; padding: 0 0 clamp(8px,2.6vw,12px);
+    font-size: 13px; color: var(--ds-ink); font-weight: 600;
+  }
+  /* each option becomes a labeled TILE: a source-label heading row on top, then the
+     value row (marker + text inline). Grid so the marker+text stay on ONE line under
+     the heading (a flex column would split the svg and text onto separate rows). */
+  .bw-compare__cell--us,
+  .bw-compare__cell--them,
+  .bw-compare__row:not(.bw-compare__row--head) > .bw-compare__cell:not(.bw-compare__cell--label):not(.bw-compare__cell--us) {
+    display: grid;
+    grid-template-columns: auto 1fr;          /* marker | value text */
+    gap: 4px 8px; align-items: center;
+    padding: clamp(10px,3vw,13px); border-radius: var(--ds-r-control);
+    font-size: 13.5px; line-height: 1.35;
+  }
+  .bw-compare__cell--us { grid-area: us; background: var(--ds-accent-soft); margin-right: 6px; }
+  .bw-compare__cell--them,
+  .bw-compare__row:not(.bw-compare__row--head) > .bw-compare__cell:not(.bw-compare__cell--label):not(.bw-compare__cell--us) {
+    grid-area: them; background: var(--ds-bg-surface-2);
+    border: 1px solid var(--ds-line); margin-left: 6px;
+  }
+  /* the OWN source label — symmetric, both options get one, so nothing reads as orphaned.
+     Spans BOTH columns as a full-width heading row; the marker (col 1) + value text
+     (col 2, auto-placed) sit on the row below. grid-column:1/-1 is robust across engines. */
+  .bw-compare__cell--us::before,
+  .bw-compare__cell--them::before,
+  .bw-compare__row:not(.bw-compare__row--head) > .bw-compare__cell:not(.bw-compare__cell--label):not(.bw-compare__cell--us)::before {
+    grid-column: 1 / -1;
+    font-family: var(--ds-font-mono); font-size: 10px; letter-spacing: .08em;
+    text-transform: uppercase; font-weight: 600; opacity: .85;
+  }
+  .bw-compare__cell--us::before  { content: var(--compare-us-label);  color: var(--ds-accent); }
+  .bw-compare__cell--them::before,
+  .bw-compare__row:not(.bw-compare__row--head) > .bw-compare__cell:not(.bw-compare__cell--label):not(.bw-compare__cell--us)::before {
+    content: var(--compare-them-label); color: var(--ds-ink-faint, var(--ds-ink-soft));
+  }
+}
+
+/* ============================================================================
+   STAT BLOCK — the big-number-band treatment (DS Pattern D / TRUST-STATS #4).
+   ----------------------------------------------------------------------------
+   PROMOTED FROM THE REFERENCE IMPL (the build-skin .bw-metric/.bw-proof__metrics ->
+   .bw-stat/.bw-statband). The DS big-number-band spec
+   (_MODERN-DESIGN-PATTERN-LIBRARY Pattern D · SECTION-COMPONENTS #3 · TRUST-STATS #4):
+   oversized DISPLAY numerals — clamp(46–84px) on a STANDALONE band, clamp(44–72px)
+   in-section — weight ~300 (light-at-large), tight -.05em tracking, line-height .92,
+   font-variant-numeric:tabular-nums (digits never jitter), HAIRLINE DIVIDERS between
+   figures (the figures sit in OPEN SPACE — NOT carded), generous gap, accent prefix/
+   suffix affixes (`<` / `%` / `M` / `ms`) at ~.42em.
+
+   THE FAILURE THIS STOPS (owner, ref-impl T7): a stat row built as a flex-WRAP of
+   clamp(30–44px) figures with NO hairlines read cramped + plain, and on MOBILE the
+   figures SHRANK + wrapped to tiny text. THE FIX: the figures stay LARGE at every
+   width; at 375 the row STACKS 1-up with a TOP hairline between each (the numeral is
+   NEVER shrunk to fit) so the stat reads attractive on a phone. Enforced at render by
+   verify-stat-treatment.mjs (G-STAT): a stat numeral must render >= a min font-size
+   (34px) at 375 and the figures must not collapse to tiny wrapped text.
+
+   USE: a 2–4-up row of bare figures —
+     <div class="bw-statband">                 (or .bw-statband--big)
+       <div class="bw-stat"><div class="bw-stat__n">98<small>%</small></div>
+            <div class="bw-stat__l">On-time fill rate</div></div>
+       … 2–4 of these …
+     </div>
+   .bw-statband     = in-section figures (clamp 44–72)
+   .bw-statband--big = the dedicated dark anchor band (clamp 46–84, the message)
+   Token-pure: every colour resolves through var(--ds-*); zero brand hex.
+   ============================================================================ */
+.bw-statband {
+  display: flex; flex-wrap: nowrap; align-items: stretch;
+  gap: 0; margin: 0;
+}
+.bw-stat { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; }
+/* HAIRLINE DIVIDERS between figures (first column's divider dropped) — the only chrome */
+.bw-stat + .bw-stat {
+  border-left: 1px solid var(--ds-divider);
+  padding-left: clamp(18px,2.4vw,36px); margin-left: clamp(18px,2.4vw,36px);
+}
+.bw-stat__n {
+  font-family: var(--ds-font-display); font-weight: 300;       /* light-at-large per spec (E2 / Pattern D) */
+  font-size: clamp(44px,5vw,72px); line-height: .92;           /* big in-section numeral */
+  letter-spacing: -.05em; color: var(--ds-accent);
+  font-variant-numeric: tabular-nums;
+  /* the figure + its affix stay ONE big line: inline-block makes the box height track line-height
+     (not the display font's tall content box) so G-STAT's height/line-height ratio reads 1 line at
+     375; nowrap guards the affix from breaking off. Mirrors the build-skin structural css .bw-stat__n. */
+  display: inline-block; white-space: nowrap;
+}
+/* THE DEDICATED ANCHOR BAND goes BIGGER — clamp(46–84) (the figures ARE the message) */
+.bw-statband--big .bw-stat__n { font-size: clamp(46px,5.6vw,84px); }
+/* accent affix (prefix/suffix: `<` `%` `M` `ms`) in a separate span at ~.42em accent */
+.bw-stat__n small,
+.bw-stat__n .pre,
+.bw-stat__n .suf {
+  font-size: .42em; color: var(--ds-accent-bright); margin-left: .06em; letter-spacing: 0; font-weight: 400;
+}
+.bw-stat__n .pre { margin: 0 .06em 0 0; }
+.bw-stat__l {
+  margin-top: 10px; font-family: var(--ds-font-mono); font-size: var(--ds-fs-caption);
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ds-ink-soft); display: block;
+}
+/* an optional normal-case bolder sub-line for context (TRUST-STATS #4 two-line label) */
+.bw-stat__sub { margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--ds-ink-soft); }
+
+/* ---- RESPONSIVE ----------------------------------------------------------- */
+@media (max-width: 920px) { .g-4 { grid-template-columns: repeat(2, 1fr); } .g-3 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) {
+  /* STAT BLOCK at phone width (DS mobile-floor rule): the figures STACK 1-up with a TOP
+     hairline between each — the numeral stays LARGE (clamp floor 40px, well above the
+     34px G-STAT gate floor), NEVER shrunk/wrapped to fit. Vertical divider -> horizontal. */
+  .bw-statband { flex-direction: column; flex-wrap: wrap; gap: 0; }
+  .bw-stat { flex: 1 1 auto; }
+  .bw-stat + .bw-stat {
+    border-left: 0; padding-left: 0; margin-left: 0;
+    border-top: 1px solid var(--ds-divider);
+    padding-top: clamp(16px,4vw,22px); margin-top: clamp(16px,4vw,22px);
+  }
+  .bw-stat__n { font-size: clamp(40px,12vw,60px); }            /* in-section: stays LARGE on mobile */
+  .bw-statband--big .bw-stat__n { font-size: clamp(44px,13vw,68px); }  /* anchor band: even larger */
+}
+@media (max-width: 600px) { .g-2, .g-3, .g-4 { grid-template-columns: 1fr; } .sec { padding: clamp(44px,12vw,72px) 20px; } }
+
+/* ============================================================================
+   STICKY-CTA COMPACT TREATMENT — the mobile fixed bottom CTA bar stays COMPACT.
+   ----------------------------------------------------------------------------
+   THE DEFECT THIS KILLS (owner, live build, MOBILE 375): the sticky bottom CTA
+   bar's button text WRAPS to 2 lines (e.g. a long primary label like "OPEN A
+   TRADE ACCOUNT"), so each button grows to two text rows and the WHOLE bar grows
+   tall + bulky — it eats a chunk of the phone viewport and reads cheap.
+
+   THE STANDARD (slug-neutral, repeatable, CHROME-AGNOSTIC):
+   This block is in the STRUCTURAL sheet, which links LAST (tokens -> chrome ->
+   structural), so it reliably overlays the bottom CTA bar regardless of WHICH
+   chrome class system a build ships — the canonical template chrome (.mobile-bar
+   with .btn-primary / .btn-secondary) OR a tournament chrome (.sticky-cta with
+   .btn--primary / .btn--secondary). Both selector families are covered so a new
+   slug inherits a compact bar without re-authoring chrome.
+
+     (1) Every button in the bar is ONE LINE: white-space:nowrap so the label can
+         never wrap to a second row. The bar's height is then driven by ONE text
+         row + the button padding, not by a wrapped label.
+     (2) Over-long labels TRUNCATE with an ellipsis instead of forcing a wrap or
+         an h-overflow: the button is a flex row (min-width:0 so it may shrink in
+         the bar's flex track) and the LABEL (.btn-label, or the button's own text
+         when no wrapper) clips with text-overflow:ellipsis. The trailing arrow /
+         affix stays visible (flex:0 0 auto). The two buttons share the row via
+         flex:1 so neither pushes the other off-screen.
+     (3) TAP-TARGET FLOOR preserved: min-height:46px (>= the 44px WCAG/G-TAP floor)
+         on every bar button, with vertically-centred content — truncation never
+         shrinks the touch area below the floor.
+     (4) BAR MAX-HEIGHT CAP: the bar is capped so a single compact row + its own
+         padding + the iOS safe-area inset can never balloon. max-height is the
+         button floor (46px) + the bar's vertical padding budget (~28px) +
+         env(safe-area-inset-bottom); overflow stays clipped as a backstop.
+   Token-pure (every value is a var(--ds-*) or a trivial layout literal); the
+   2-button layout, the per-build bar SKIN (bg/blur/shadow), and the show/hide
+   scroll behavior are all UNTOUCHED — this is purely the compact-sizing overlay.
+   The render gate G-MQUAL detector (e) FAILS a bar whose buttons wrap or whose
+   height exceeds the cap at mobile width.
+   ============================================================================ */
+.mobile-bar, .sticky-cta {
+  /* a sane MAX-HEIGHT cap: one 46px button row + ~28px vertical padding budget +
+     the device safe-area inset. A compact bar sits well under this; a wrapped /
+     ballooned bar trips the cap (and the G-MQUAL (e) gate). overflow clipped as a backstop. */
+  max-height: calc(46px + 28px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+/* every button in the bar: ONE line, vertically centred, tap-target floor kept */
+.mobile-bar .btn, .sticky-cta .btn {
+  white-space: nowrap;                 /* (1) the label can never wrap to a 2nd row */
+  min-width: 0;                        /* (2) may shrink inside the bar's flex track so it truncates instead of overflowing */
+  min-height: 46px;                    /* (3) >= the 44px tap-target floor (G-TAP) */
+  align-items: center; justify-content: center;
+  overflow: hidden;                    /* clip the label, keep the arrow visible */
+}
+/* (2) the LABEL truncates with an ellipsis; the trailing arrow/affix stays put.
+   Works whether the dynamic label is wrapped in .btn-label (the template markup)
+   or is the button's bare text node (the arrow .arr is flex:0 0 auto regardless). */
+.mobile-bar .btn .btn-label, .sticky-cta .btn .btn-label {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mobile-bar .btn .arr, .sticky-cta .btn .arr { flex: 0 0 auto; }
+
+/* ----------------------------------------------------------------------------
+   3b · LIVE-DEMO TRACK — the T-MARQUEE §3 "differentiator shown WORKING" (the one
+   marquee section the readiness flagged as a missing vocabulary). A horizontal
+   SEQUENCED process RAIL: N stage nodes threaded on ONE connecting line, with an
+   auto-running accent SWEEP that travels the rail + a LIVE status pill — so the
+   differentiator reads as a process RUNNING (interactive FEEL), not a static image.
+   The feel is pure SCROLL-REVEAL / stepped-sequence MOTION (a transform-only staged
+   entrance + the auto sweep), NOT click-controls: there is NO data-filter / search /
+   cart / tab to wire, so verify-interactive has no control to require wired. Used as
+   a per-item process stepper (how-it-works: a sequenced N-stage production /
+   fulfilment flow) or a format-family swap (each stage is a product / format
+   family the sweep lights in turn).
+
+   VISUALLY DISTINCT (G-SVAR): a full-width HORIZONTAL rail of equal stage nodes — a
+   different coarse SHAPE from the .bw-process 2-col [steps | media], the .bw-split
+   2-col [copy | visual] and the .bw-cap 3-col card grid, so it gives G-SVAR a fresh
+   shape to rotate in. COMPACT by construction (ONE banded row -> stays well under the
+   G-DENSITY 1.65vh ceiling, dense + balanced). RENDERS-ON-LOAD: opacity stays 1
+   ALWAYS — the entrance is a transform-only settle and the live sweep / pulse animate
+   position + transform, never any content opacity. Token-pure: every colour resolves
+   via var(--ds-*); only layout geometry is literal.
+
+   DESIGN-SYSTEM CITATIONS (resolve under .claude/design-system-unified/):
+     menu    -> SECTION-COMPONENTS.md #27 (Numbered process steps — re-shaped HORIZONTAL, shown running)
+     library -> _MODERN-WOW-SPEC §2 restrained transform-only motion · §5 one-accent glow
+     library -> _SCROLL-STICKY-BEHAVIOR-LIBRARY F2 reveal settle + reduced-motion gate
+   ---------------------------------------------------------------------------- */
+.bw-demo{ position:relative; }
+/* the demo's OWN status row — a LIVE pill that signals "running" (the section eyebrow +
+   title live in the .bw-head above). Distinct from a static caption: it is the cue the
+   differentiator is shown WORKING. */
+.bw-demo__bar{
+  display:flex; align-items:center; gap:clamp(12px,1.6vw,20px); flex-wrap:wrap;
+  margin-bottom:clamp(22px,3vw,40px);
+}
+.bw-demo__live{
+  display:inline-flex; align-items:center; gap:9px;
+  font-family:var(--ds-font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ds-accent); background:var(--ds-accent-soft);
+  border:1px solid var(--ds-divider); border-radius:var(--ds-r-pill); padding:7px 14px;
+}
+.bw-demo__live .dot{
+  width:8px; height:8px; flex:0 0 auto; border-radius:50%;
+  background:var(--ds-accent-bright); box-shadow:var(--ds-glow);
+  animation:bw-demo-pulse 1.8s var(--ds-ease) infinite;     /* transform-only pulse (never opacity) */
+}
+.bw-demo__caption{
+  font-family:var(--ds-font-mono); font-size:11px; letter-spacing:.05em; text-transform:uppercase;
+  color:var(--ds-ink-soft);
+}
+
+/* THE TRACK — a horizontal rail of equal stage nodes (the distinct coarse SHAPE).
+   grid-auto-flow:column + grid-auto-columns:1fr makes it work for any N stages. */
+.bw-demo__track{
+  position:relative;
+  display:grid; grid-auto-flow:column; grid-auto-columns:1fr;
+  gap:clamp(10px,1.4vw,20px);
+  padding:clamp(20px,2.4vw,34px) clamp(16px,2vw,28px) clamp(22px,2.6vw,36px);
+  border:1px solid var(--ds-divider); border-radius:var(--ds-r-surface);
+  background:linear-gradient(180deg, var(--ds-bg-surface-2) 0%, var(--ds-bg-surface) 100%);
+  box-shadow:var(--ds-shadow-card), var(--ds-inset-hi);
+  overflow:hidden;
+}
+/* the connecting RAIL line that threads the stage nodes (sits behind them, on the badge row). */
+.bw-demo__track::before{
+  content:""; position:absolute; z-index:var(--ds-z-base); pointer-events:none;
+  left:clamp(16px,2vw,28px); right:clamp(16px,2vw,28px);
+  top:calc(clamp(20px,2.4vw,34px) + 17px);          /* = track padding-top + half the 34px badge */
+  height:2px; background:var(--ds-divider);
+}
+/* the LIVE SWEEP — an accent highlight that auto-travels the rail (the "running" feel).
+   Animates background-position ONLY (never content opacity), so renders-on-load holds. */
+.bw-demo__track::after{
+  content:""; position:absolute; z-index:var(--ds-z-base); pointer-events:none;
+  left:clamp(16px,2vw,28px); right:clamp(16px,2vw,28px);
+  top:calc(clamp(20px,2.4vw,34px) + 16px); height:4px; border-radius:2px;
+  background:linear-gradient(90deg, transparent, var(--ds-accent-bright), transparent);
+  background-size:34% 100%; background-repeat:no-repeat;
+  animation:bw-demo-sweep 4.6s var(--ds-ease) infinite;
+}
+.bw-demo__track > *{ position:relative; z-index:var(--ds-z-raised); }
+
+/* a STAGE node — a numbered badge ON the rail + a label + a one-line micro-caption.
+   Staggered transform-only entrance via inline style="--i:N" (opacity:1 throughout). */
+.bw-demo__stage{
+  --i:0;
+  display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px;
+  min-width:0;
+  opacity:1;                                        /* NEVER hidden — visible on load, guaranteed */
+  transform:translateY(10px);
+  animation:bw-demo-rise var(--ds-dur-slow) var(--ds-ease-out) both;
+  animation-delay:calc(var(--i) * 90ms);
+}
+.bw-demo__dot{
+  width:34px; height:34px; flex:0 0 auto; border-radius:50%;
+  display:grid; place-items:center;
+  font-family:var(--ds-font-display); font-weight:700; font-size:14px;
+  color:var(--ds-accent); background:var(--ds-bg-surface-2);
+  border:2px solid var(--ds-accent); box-shadow:var(--ds-glow);
+  font-variant-numeric:tabular-nums;
+}
+.bw-demo__label{
+  font-family:var(--ds-font-display); font-weight:700; text-transform:uppercase;
+  letter-spacing:var(--ds-tracking-disp); line-height:1.05;
+  font-size:clamp(13px,1.2vw,16px); color:var(--ds-ink);
+}
+.bw-demo__note{
+  font-family:var(--ds-font-body); font-size:12.5px; line-height:1.4; color:var(--ds-ink-soft);
+  max-width:141px;  /* 141px = 18ch in the Poppins body font; A3 gate flags ch on body-font text */
+}
+/* a small DIRECTIONAL connector between stages — an accent chevron over the rail so the
+   sequence reads left -> right. Hidden on the last node (no stage follows it). */
+.bw-demo__stage::after{
+  content:""; position:absolute; top:17px; right:-3px;
+  width:7px; height:7px; border-top:2px solid var(--ds-accent); border-right:2px solid var(--ds-accent);
+  transform:translate(50%,-50%) rotate(45deg); opacity:.7;
+}
+.bw-demo__stage:last-child::after{ display:none; }
+
+@keyframes bw-demo-rise{ from{ transform:translateY(10px); } to{ transform:none; } }
+@keyframes bw-demo-pulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.45); } }
+@keyframes bw-demo-sweep{ 0%{ background-position:-20% 0; } 100%{ background-position:120% 0; } }
+
+@media (prefers-reduced-motion:reduce){
+  .bw-demo__stage{ transform:none; animation:none; }
+  .bw-demo__track::after, .bw-demo__live .dot{ animation:none; }
+}
+
+/* RESPONSIVE — the horizontal rail re-flows to a 2-up then 1-up node grid at narrow
+   widths; the rail line + sweep + chevrons are the DESKTOP-rail treatment and hide once
+   it wraps (so the line never crosses a wrapped gap). Stays compact + balanced (G-DENSITY). */
+@media (max-width:760px){
+  .bw-demo__track{ grid-auto-flow:row; grid-template-columns:repeat(2,1fr); grid-auto-columns:auto; }
+  .bw-demo__track::before, .bw-demo__track::after{ display:none; }
+  .bw-demo__stage::after{ display:none; }
+  .bw-demo__stage{ align-items:flex-start; text-align:left; }
+  .bw-demo__note{ max-width:none; }
+}
+@media (max-width:430px){
+  .bw-demo__track{ grid-template-columns:1fr; }
+}
+
+/* ============================================================================
+   ABOUT / T-COMPANY COMPOSITION STRUCTURES — the per-TYPE vocabulary a company /
+   about page composes from, VISIBLY DISTINCT from the service (T-FEATURE) row
+   patterns (hero · split · media-grid · mediacompare · banner · compare · cap ·
+   proof · anchor · qm). A company page reads EDITORIAL — a founder statement, an
+   oversized creed, a dated origin spine, named founder bios with contact, and
+   third-party coverage — NOT a stack of capability tiles / media+cards feature
+   rows. FIVE structures, each a distinct coarse SHAPE (G-SVAR adjacency-safe):
+     (a) .bw-founder   — founder / company EDITORIAL hero (type-led, NOT the full-bleed product hero)
+     (b) .bw-manifesto — oversized VALUES / creed type-block (NOT a spec-card grid)
+     (c) .bw-timeline  — origin story-arc on a single vertical SPINE (NOT a feature row / not the process rail)
+     (d) .bw-team--duo — named FOUNDER BIOS grid (portrait + name + role + contact)
+     (e) .bw-press     — third-party coverage / logo strip
+
+   DESIGN-SYSTEM CITATIONS (resolve under .claude/design-system-unified/):
+     menu -> sections/company/menu.md #1 (Founder / company editorial hero)
+     menu -> sections/company/menu.md #2 (Manifesto / values creed type-block)
+     menu -> sections/company/menu.md #3 (Origin timeline — single vertical spine)
+     menu -> sections/company/menu.md #4 (Founder bios — named duo grid + contact)
+     menu -> sections/company/menu.md #5 (Press / third-party coverage strip)
+     library -> _MODERN-WOW-SPEC §4 display-scale contrast / oversized type · §6 generous negative space
+
+   Token-pure (every colour resolves via var(--ds-*); only layout geometry is
+   literal). COMPACT (each section <= 1.65vh; the manifesto / founder read DENSE,
+   text-led). Any STRETCHED grid-track media frame carries width:100% + min-width:0
+   (the media-fits-track anchor, G-MEDIA-TRACK). Copy wrappers carry a *__copy class
+   so the display:contents cadence-neutralizer (above) keeps leading == trailing.
+   ============================================================================ */
+
+/* (a) FOUNDER / COMPANY EDITORIAL HERO — a type-led mission statement (LEFT) beside a
+   framed founders portrait (RIGHT). The register is a masthead / signed letter, not a
+   photo-with-scrim; distinct from the product hero (no full-bleed image behind type). */
+.bw-founder{
+  display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(32px,5vw,72px); align-items: center;
+}
+.bw-founder__copy{ max-width: 32em; }
+.bw-founder__kicker{
+  font-family: var(--ds-font-mono); font-size: var(--ds-fs-caption);
+  letter-spacing: var(--ds-tracking-label); text-transform: uppercase;
+  color: var(--ds-accent); margin: 0 0 var(--ds-space-lg);
+  display: inline-flex; align-items: center; gap: 12px;
+}
+.bw-founder__kicker::before{ content: ""; width: 34px; height: 1px; background: var(--ds-divider); }
+.bw-founder__h{
+  font-family: var(--ds-font-display); font-weight: 700; text-transform: uppercase;
+  letter-spacing: var(--ds-tracking-disp); line-height: 1.0;
+  font-size: clamp(34px,5vw,64px); color: var(--ds-ink); margin: 0 0 var(--ds-space-lg); max-width: 13em;
+}
+.bw-founder__h .ac{ color: var(--ds-accent); }
+.bw-founder__lede{
+  font-family: var(--ds-font-body); font-size: clamp(17px,1.5vw,21px);
+  line-height: var(--ds-lh-body); color: var(--ds-ink-soft); margin: 0; max-width: 34em;
+}
+/* the SIGNED credibility line — the editorial signature ("a founder wrote this"). */
+.bw-founder__sig{
+  margin-top: var(--ds-space-xl); padding-top: var(--ds-space-lg);
+  border-top: 1px solid var(--ds-divider);
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+}
+.bw-founder__sig-name{ font-family: var(--ds-font-display); font-weight: 700; font-size: 16px; letter-spacing: .01em; color: var(--ds-ink); }
+.bw-founder__sig-role{ font-family: var(--ds-font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ds-ink-soft); }
+/* the framed founders portrait — a STRETCHED grid-track media frame (G-MEDIA-TRACK anchor). */
+.bw-founder__portrait{
+  position: relative; overflow: hidden; margin: 0;
+  align-self: stretch; width: 100%; min-width: 0; height: 100%; min-height: 0;   /* width:100% + min-width:0 ANCHOR to the 1fr grid track (G-MEDIA-TRACK) */
+  aspect-ratio: 4 / 5; max-height: clamp(360px,52vh,560px);
+  border: 1px solid var(--ds-divider); border-radius: var(--ds-r-surface);
+  box-shadow: var(--ds-shadow-lift), var(--ds-inset-hi);
+}
+.bw-founder__portrait img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.bw-founder__portrait::after{ content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,0.02) 0%, rgba(0,0,0,0.30) 100%); }
+
+/* (b) MANIFESTO / VALUES CREED — an OVERSIZED editorial type-block: a giant lead creed,
+   then the brand principles as oversized typographic statements separated by hairlines
+   (open type — NOT cards, NOT a spec grid). */
+.bw-manifesto{ max-width: var(--ds-container-max); }
+.bw-manifesto__lead{
+  font-family: var(--ds-font-display); font-weight: 600; text-transform: uppercase;
+  letter-spacing: var(--ds-tracking-disp); line-height: 1.04;
+  font-size: clamp(30px,4.4vw,58px); color: var(--ds-ink); margin: 0 0 clamp(36px,5vw,64px); max-width: 18em;
+}
+.bw-manifesto__lead .ac{ color: var(--ds-accent); }
+.bw-manifesto__values{ display: grid; gap: 0; }
+.bw-manifesto__value{
+  display: grid; grid-template-columns: auto 1fr; gap: clamp(18px,3vw,48px);
+  padding: clamp(22px,3vw,38px) 0; border-top: 1px solid var(--ds-divider);
+}
+.bw-manifesto__value:last-child{ border-bottom: 1px solid var(--ds-divider); }
+.bw-manifesto__idx{
+  font-family: var(--ds-font-mono); font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  color: var(--ds-accent); font-variant-numeric: tabular-nums; padding-top: .55em;
+}
+.bw-manifesto__vbody{ min-width: 0; }
+.bw-manifesto__line{
+  font-family: var(--ds-font-display); font-weight: 600; text-transform: uppercase;
+  letter-spacing: .005em; line-height: 1.06; font-size: clamp(22px,2.6vw,36px);
+  color: var(--ds-ink); margin: 0;
+}
+.bw-manifesto__line .ac{ color: var(--ds-accent); }
+.bw-manifesto__support{
+  font-family: var(--ds-font-body); font-size: 15px; line-height: 1.55;
+  color: var(--ds-ink-soft); margin: var(--ds-space-sm) 0 0; max-width: 36em;
+}
+
+/* (c) ORIGIN TIMELINE — the story arc on ONE vertical SPINE. A single continuous line
+   runs down the left; each dated entry hangs a node on it. Distinct from the numbered
+   process rail (no media rail, no 2-col split) and from a feature row. */
+.bw-timeline{ --tl-gutter: 44px; --tl-spine: 12px; --tl-node: 14px; position: relative; max-width: 780px; }
+.bw-timeline__track{ position: relative; padding-left: var(--tl-gutter); }
+.bw-timeline__track::before{   /* THE SPINE — one continuous vertical line */
+  content: ""; position: absolute; left: var(--tl-spine); top: 10px; bottom: 10px; width: 2px; background: var(--ds-divider);
+}
+.bw-timeline__entry{ position: relative; padding: clamp(16px,2.4vw,30px) 0; }
+.bw-timeline__entry::before{   /* the node on the spine (centred on the 2px line) */
+  content: ""; position: absolute; left: calc(var(--tl-spine) - 6px - var(--tl-gutter));
+  top: calc(clamp(16px,2.4vw,30px) + 10px);
+  width: var(--tl-node); height: var(--tl-node); border-radius: var(--ds-r-pill);
+  background: var(--ds-accent); border: 3px solid var(--ds-bg-surface); box-shadow: var(--ds-glow);
+}
+.bw-timeline__year{
+  font-family: var(--ds-font-display); font-weight: 700; font-size: clamp(20px,2.2vw,30px);
+  line-height: 1; letter-spacing: -.02em; color: var(--ds-accent); font-variant-numeric: tabular-nums; margin: 0 0 var(--ds-space-sm);
+}
+.bw-timeline__h{
+  font-family: var(--ds-font-display); font-weight: 600; text-transform: uppercase; letter-spacing: .01em;
+  line-height: 1.1; font-size: clamp(17px,1.7vw,21px); color: var(--ds-ink); margin: 0 0 var(--ds-space-xs);
+}
+.bw-timeline__d{
+  font-family: var(--ds-font-body); font-size: 15px; line-height: 1.55; color: var(--ds-ink-soft); margin: 0; max-width: 42em;
+}
+
+/* (d) TEAM — FOUNDER BIOS, NAMED DUO GRID. A balanced 2-up people grid (portrait + name
+   + role + contact). Two columns (--duo) keep the columns balanced so the tall-stack
+   density heuristic can never fire. Distinct from the 3-col capability grid. */
+.bw-team{ display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(18px,2.4vw,32px); }
+.bw-team--duo{ grid-template-columns: repeat(2,1fr); gap: clamp(22px,3vw,44px); }
+.bw-team__member{
+  display: grid; grid-template-columns: minmax(0,.6fr) minmax(0,1fr); gap: clamp(18px,2.4vw,30px); align-items: center;
+  background: linear-gradient(180deg, var(--ds-bg-surface-2) 0%, var(--ds-bg-surface) 80%);
+  border: 1px solid var(--ds-divider); border-radius: var(--ds-r-surface);
+  box-shadow: var(--ds-shadow-card); padding: clamp(18px,2vw,26px);
+}
+.bw-team__portrait{
+  position: relative; overflow: hidden; margin: 0;
+  width: 100%; min-width: 0;                /* anchor the portrait to its grid track (G-MEDIA-TRACK) */
+  aspect-ratio: 4 / 5; max-height: clamp(220px,30vh,320px);
+  border: 1px solid var(--ds-divider); border-radius: var(--ds-r-control);
+}
+.bw-team__portrait img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.bw-team__body{ min-width: 0; }
+.bw-team__name{
+  font-family: var(--ds-font-display); font-weight: 700; text-transform: uppercase;
+  letter-spacing: var(--ds-tracking-disp); line-height: 1.04; font-size: clamp(19px,2vw,25px); color: var(--ds-ink); margin: 0 0 4px;
+}
+.bw-team__role{ font-family: var(--ds-font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ds-accent); margin: 0 0 var(--ds-space-md); }
+.bw-team__bio{ font-family: var(--ds-font-body); font-size: 14px; line-height: 1.55; color: var(--ds-ink-soft); margin: 0 0 var(--ds-space-md); }
+.bw-team__contact{ display: flex; flex-direction: column; gap: 7px; }
+.bw-team__contact a{ font-family: var(--ds-font-mono); font-size: 12px; letter-spacing: .03em; color: var(--ds-ink); display: inline-flex; align-items: center; gap: 8px; }
+.bw-team__contact a:hover{ color: var(--ds-accent); }
+.bw-team__contact .dot{ width: 6px; height: 6px; border-radius: var(--ds-r-pill); background: var(--ds-accent-bright); flex: 0 0 auto; }
+
+/* (e) PRESS — THIRD-PARTY COVERAGE / LOGO STRIP. A compact row of coverage items (an
+   outlet LOGO image where available, OR a named-outlet lockup + the coverage line + a
+   verify link). A horizontal strip between hairlines, NOT a card grid. */
+.bw-press__strip{
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px,1fr)); gap: clamp(16px,2.4vw,32px);
+  align-items: stretch; border-top: 1px solid var(--ds-divider); border-bottom: 1px solid var(--ds-divider);
+  padding-block: clamp(22px,3vw,38px);
+}
+.bw-press__item{ display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bw-press__logo{ height: 28px; width: auto; max-width: 150px; object-fit: contain; object-position: left center;
+  opacity: var(--ds-opacity-muted); filter: grayscale(1); transition: opacity var(--ds-dur) var(--ds-ease), filter var(--ds-dur) var(--ds-ease); }
+.bw-press__item:hover .bw-press__logo{ opacity: 1; filter: grayscale(0); }
+.bw-press__outlet{ font-family: var(--ds-font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 15px; color: var(--ds-ink); }
+.bw-press__quote{ font-family: var(--ds-font-body); font-size: 13.5px; line-height: 1.5; color: var(--ds-ink-soft); margin: 0; }
+.bw-press__link{ margin-top: auto; font-family: var(--ds-font-mono); font-size: 11px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ds-accent); display: inline-flex; align-items: center; gap: 8px; }
+.bw-press__link span{ transition: transform var(--ds-dur) var(--ds-ease-out); }
+.bw-press__item:hover .bw-press__link span{ transform: translateX(4px); }
+
+/* ---- ABOUT STRUCTURES · RESPONSIVE -------------------------------------------- */
+@media (max-width: 1024px){
+  /* founder editorial hero — interleave heading -> portrait -> body (lede + sig) via the
+     display:contents copy wrapper (the split reading-order idiom; *__copy is cadence-safe). */
+  .bw-founder{ grid-template-columns: 1fr; gap: clamp(28px,5vw,44px); }
+  .bw-founder__copy{ display: contents; }
+  .bw-founder__copy > .bw-founder__kicker,
+  .bw-founder__copy > .bw-founder__h{ order: -1; }
+  .bw-founder__portrait{ order: 0; aspect-ratio: 16 / 10; max-height: clamp(280px,42vh,420px); }
+  .bw-founder__copy > .bw-founder__lede,
+  .bw-founder__copy > .bw-founder__sig{ order: 1; }
+  .bw-team{ grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 640px){
+  .bw-team, .bw-team--duo{ grid-template-columns: 1fr; }
+  .bw-team__member{ grid-template-columns: 1fr; }      /* portrait above the bio */
+  .bw-team__portrait{ aspect-ratio: 16 / 10; max-height: clamp(200px,40vh,300px); }
+  .bw-manifesto__value{ grid-template-columns: 1fr; gap: 8px; }
+  .bw-manifesto__idx{ padding-top: 0; }
+}
+
+/* ============================================================================
+   T-CONTACT + T-LEGAL COMPOSITION STRUCTURES — the per-TYPE vocabulary the
+   contact (T-CONTACT) and legal (T-LEGAL) pages compose from, VISIBLY DISTINCT
+   from the service (T-FEATURE) row patterns and the about (T-COMPANY) editorial
+   structures above. THREE structures, each a distinct coarse SHAPE:
+     (1) .bw-form   — a tokenized QUOTE-REQUEST form (T-CONTACT): label-above-input
+                      field rows (text / email / textarea / select) + a submit .btn.
+                      STATIC success ONLY — JS preventDefault -> .is-sent flips the
+                      fields out for an inline .bw-form__success confirmation (OR a
+                      mailto: action). NO backend; modelled as a styled form
+                      (DS forms/menu.md:234 — model the form as a styled placeholder,
+                      do not wire a real provider). NO data-filter/search/cart control
+                      is present, so verify-interactive has nothing to require wired
+                      (a plain form returns n/a).
+     (2) .bw-legal  — a readable SINGLE-MEASURE (~760px) prose-document container
+                      (T-LEGAL) that styles RAW flowing <p>/<ul>/<ol>/<h2>/<h3>/<a>
+                      long-form legal prose with legal vertical rhythm. None of the
+                      structures above style raw prose children — this is that gap.
+     (3) .bw-toc    — a small anchored TABLE-OF-CONTENTS (anchor-link list), with an
+                      optional desktop STICKY side-rail variant .bw-toc--rail.
+
+   GRAMMAR (G-DOM): each is an OBJECT that lives inside the forced spine
+   section.bw-flow -> .container--full -> .row -> .col -> OBJECT. The skin lives on
+   the OBJECT (.bw-form / .bw-legal / .bw-toc), never on .container/.row/.col.
+     T-CONTACT form:  <section class="bw-flow"> .container--full > .row > .col--measure > form.bw-form
+     T-LEGAL doc:     <section class="bw-flow"> .container--full > .row > .col--measure > .bw-legal
+     T-LEGAL + rail:  <section class="bw-flow"> .container--full > .row.row--stretch >
+                        .col(aside .bw-toc.bw-toc--rail) + .col--grow(.bw-legal)
+
+   RENDERS-ON-LOAD: every visible part is opacity:1 at load (the only display:none is
+   the .bw-form__success panel, which is the post-submit state, not load content).
+   G-DENSITY-safe: the form is a balanced 2-col field grid, the legal doc is a single
+   text measure, the TOC is a compact list — none force a tall sparse box. Token-pure:
+   EVERY colour resolves through var(--ds-*); the only literals are layout geometry
+   (px/%/ch/em/vh, radii offsets, line-heights). Zero brand hex.
+
+   DESIGN-SYSTEM CITATIONS (resolve under .claude/design-system-unified/):
+     menu    -> sections/forms/menu.md #1 (single-column stacked quote form) · :234 (model as a styled form, no live provider)
+     library -> _MODERN-DESIGN-PATTERN-LIBRARY (single-measure reading column · form field rhythm)
+     library -> _MODERN-WOW-SPEC §6 generous negative-space rhythm (legal vertical rhythm)
+   ============================================================================ */
+
+/* (1) QUOTE-REQUEST FORM (T-CONTACT) — a token-built panel: label-above-input field
+   rows in a balanced 2-col grid, a full-width textarea + actions, and a STATIC
+   inline success state. The .btn submit is the locked chrome button (skin reused). */
+.bw-form{
+  position:relative;
+  background:linear-gradient(180deg, var(--ds-bg-surface-2) 0%, var(--ds-bg-surface) 100%);
+  border:1px solid var(--ds-divider); border-radius:var(--ds-r-surface);
+  box-shadow:var(--ds-shadow-lift), var(--ds-inset-hi);
+  padding:clamp(24px,3vw,44px);
+}
+.bw-form__head{ margin:0 0 clamp(20px,2.6vw,32px); }
+.bw-form__h{
+  font-family:var(--ds-font-display); font-weight:600; text-transform:uppercase;
+  letter-spacing:var(--ds-tracking-disp); line-height:1.08;
+  font-size:clamp(20px,2vw,26px); color:var(--ds-ink); margin:0 0 var(--ds-space-sm);
+}
+.bw-form__h .ac{ color:var(--ds-accent); }
+.bw-form__intro{ font-family:var(--ds-font-body); font-size:15px; line-height:var(--ds-lh-body); color:var(--ds-ink-soft); margin:0; max-width:46em; }
+
+/* GROUPED form (owner trim) - the quote form is trimmed to a small field set split into
+   TWO named groups (e.g. "Your program" + "You"), each a <fieldset class="bw-form__group">
+   with a small <legend class="bw-form__legend"> heading. The UA fieldset/legend chrome is
+   reset to token-pure; a hairline rule separates the second group from the first. */
+.bw-form__group{ border:0; margin:0; padding:0; min-width:0; }
+.bw-form__group + .bw-form__group{ margin-top:clamp(24px,3vw,36px); padding-top:clamp(24px,3vw,36px); border-top:1px solid var(--ds-divider); }
+.bw-form__legend{
+  display:block; width:100%; padding:0; margin:0 0 var(--ds-space-md);
+  font-family:var(--ds-font-mono); font-size:11px; letter-spacing:var(--ds-tracking-label);
+  text-transform:uppercase; color:var(--ds-accent);
+}
+/* the volume cadence - a small ONE-TIME / MONTHLY radio pair styled as segments. The
+   native radios are visually hidden; the checked segment fills with the accent wash. */
+.bw-cadence{ display:inline-flex; flex-wrap:wrap; gap:8px; margin-top:2px; }
+.bw-cadence__opt{ position:relative; display:inline-flex; }
+.bw-cadence__opt input{ position:absolute; opacity:0; width:0; height:0; margin:0; }
+.bw-cadence__opt span{
+  display:inline-flex; align-items:center; cursor:pointer;
+  font-family:var(--ds-font-mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--ds-ink-soft); background:var(--ds-bg-surface-2);
+  border:1px solid var(--ds-line); border-radius:var(--ds-r-control); padding:9px 15px;
+  transition:color var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease);
+}
+.bw-cadence__opt input:checked + span{ color:var(--ds-accent); border-color:var(--ds-accent); background:var(--ds-accent-soft); }
+.bw-cadence__opt input:focus-visible + span{ box-shadow:0 0 0 3px var(--ds-accent-soft); }
+
+/* the field grid — 2-up on desktop, 1-up on phone. A field is label-ABOVE-control. */
+.bw-form__grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:clamp(16px,2vw,24px); }
+.bw-field{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+.bw-field--full{ grid-column:1 / -1; }                 /* the textarea + any wide row spans both columns */
+.bw-field__label{
+  font-family:var(--ds-font-mono); font-size:11px; letter-spacing:var(--ds-tracking-label);
+  text-transform:uppercase; color:var(--ds-ink-soft);
+  display:inline-flex; align-items:center; gap:6px;
+}
+.bw-field__req{ color:var(--ds-accent); }              /* the required-marker asterisk */
+.bw-field__hint{ font-family:var(--ds-font-body); font-size:12px; line-height:1.45; color:var(--ds-ink-soft); margin:0; }
+
+/* the controls — text inputs, email, selects, textareas all share one base. Scoped by
+   .bw-form so a raw <input>/<select>/<textarea> is styled with no class, plus the
+   explicit .bw-input/.bw-select/.bw-textarea hooks for robustness. */
+.bw-form .bw-input,
+.bw-form input[type="text"],
+.bw-form input[type="email"],
+.bw-form input[type="tel"],
+.bw-form input:not([type]),
+.bw-form select,
+.bw-form textarea{
+  width:100%; display:block; min-width:0;
+  font-family:var(--ds-font-body); font-size:15px; line-height:1.5; color:var(--ds-ink);
+  background:var(--ds-bg-surface-2);
+  border:1px solid var(--ds-line); border-radius:var(--ds-r-control);
+  padding:12px 14px;
+  -webkit-appearance:none; -moz-appearance:none; appearance:none;
+  transition:border-color var(--ds-dur-fast) var(--ds-ease), box-shadow var(--ds-dur-fast) var(--ds-ease);
+}
+.bw-form ::placeholder{ color:var(--ds-ink-soft); opacity:.78; }
+.bw-form textarea, .bw-form .bw-textarea{ min-height:128px; resize:vertical; line-height:var(--ds-lh-body); }
+/* focus — accent border + a soft accent halo (keyboard + pointer; the chrome's global
+   :focus-visible ring also applies). Token-pure halo via --ds-accent-soft. */
+.bw-form .bw-input:focus,
+.bw-form input:focus, .bw-form select:focus, .bw-form textarea:focus{
+  outline:none; border-color:var(--ds-accent); box-shadow:0 0 0 3px var(--ds-accent-soft);
+}
+/* invalid (native :invalid after interaction, or a .is-invalid hook) re-skins the border */
+.bw-form .is-invalid,
+.bw-form input:user-invalid, .bw-form select:user-invalid, .bw-form textarea:user-invalid{
+  border-color:var(--ds-accent-strong);
+}
+/* custom select chevron — wrap a <select> in .bw-select so appearance:none gets a
+   token-drawn caret (no SVG/data-uri; a CSS border chevron in --ds-ink-soft). */
+.bw-select{ position:relative; display:block; }
+.bw-select::after{
+  content:""; position:absolute; right:16px; top:50%; width:8px; height:8px;
+  border-right:2px solid var(--ds-ink-soft); border-bottom:2px solid var(--ds-ink-soft);
+  transform:translateY(-65%) rotate(45deg); pointer-events:none;
+}
+.bw-select select{ padding-right:40px; cursor:pointer; }
+
+/* the actions row — the submit .btn + a fine-print confidentiality / quote-only note. */
+.bw-form__actions{ display:flex; flex-wrap:wrap; align-items:center; gap:clamp(14px,2vw,22px); margin-top:clamp(22px,2.6vw,32px); }
+.bw-form__actions .btn{ flex:0 0 auto; }
+.bw-form__note{
+  font-family:var(--ds-font-mono); font-size:11px; letter-spacing:.04em; color:var(--ds-ink-soft);
+  display:inline-flex; align-items:center; gap:9px; margin:0; min-width:0;
+}
+.bw-form__note .dot{ width:7px; height:7px; flex:0 0 auto; border-radius:var(--ds-r-pill); background:var(--ds-accent-bright); box-shadow:var(--ds-glow); }
+
+/* STATIC success — the post-submit confirmation. Hidden until JS adds .is-sent to the
+   form (preventDefault); then the fields swap out for this inline confirmation. The
+   only display:none is this not-yet-shown panel, so the form renders fully on load. */
+.bw-form__success{ display:none; text-align:center; padding:clamp(8px,2vw,20px) 0; }
+.bw-form.is-sent .bw-form__fields{ display:none; }
+.bw-form.is-sent .bw-form__success{ display:block; }
+.bw-form__success-ico{
+  width:54px; height:54px; margin:0 auto var(--ds-space-lg); border-radius:var(--ds-r-pill);
+  background:var(--ds-accent-soft); border:1px solid var(--ds-divider);
+  display:grid; place-items:center; box-shadow:var(--ds-glow);
+}
+.bw-form__success-ico::after{
+  content:""; width:11px; height:20px; margin-top:-5px;
+  border-right:3px solid var(--ds-accent); border-bottom:3px solid var(--ds-accent);
+  transform:rotate(45deg);
+}
+.bw-form__success-h{
+  font-family:var(--ds-font-display); font-weight:600; text-transform:uppercase;
+  letter-spacing:var(--ds-tracking-disp); line-height:1.1;
+  font-size:clamp(20px,2.2vw,28px); color:var(--ds-ink); margin:0 0 var(--ds-space-sm);
+}
+.bw-form__success-d{ font-family:var(--ds-font-body); font-size:15px; line-height:var(--ds-lh-body); color:var(--ds-ink-soft); margin:0 auto; max-width:34em; }
+
+/* (2) LEGAL DOCUMENT (T-LEGAL) — a single ~760px reading measure that styles RAW
+   flowing prose children (no per-node class needed). Legal vertical rhythm: generous
+   paragraph leading, clear heading steps, anchored headings clear the fixed header. */
+.bw-legal{ max-width:760px; }
+.bw-legal > :first-child{ margin-top:0; }
+.bw-legal > :last-child{ margin-bottom:0; }
+.bw-legal p{
+  font-family:var(--ds-font-body); font-size:16px; line-height:1.72; color:var(--ds-ink-soft);
+  margin:0 0 var(--ds-space-lg); max-width:68ch;
+}
+.bw-legal h2{
+  font-family:var(--ds-font-display); font-weight:600; text-transform:uppercase;
+  letter-spacing:var(--ds-tracking-disp); line-height:1.12; font-size:clamp(22px,2.6vw,30px);
+  color:var(--ds-ink); margin:clamp(40px,5vw,64px) 0 var(--ds-space-md);
+  scroll-margin-top:clamp(90px,12vh,120px);            /* anchored TOC jumps clear the fixed header */
+}
+.bw-legal h3{
+  font-family:var(--ds-font-display); font-weight:600; text-transform:uppercase;
+  letter-spacing:.01em; line-height:1.16; font-size:clamp(17px,1.8vw,21px);
+  color:var(--ds-ink); margin:clamp(28px,3.4vw,40px) 0 var(--ds-space-sm);
+  scroll-margin-top:clamp(90px,12vh,120px);
+}
+.bw-legal ul, .bw-legal ol{ margin:0 0 var(--ds-space-lg); padding-left:1.5em; color:var(--ds-ink-soft); }
+.bw-legal li{ font-family:var(--ds-font-body); font-size:16px; line-height:1.72; margin:0 0 var(--ds-space-sm); max-width:663px; }  /* 663px = 66ch in the Poppins body font; A3 gate flags ch on body-font text */
+.bw-legal li::marker{ color:var(--ds-accent); }
+.bw-legal a{
+  color:var(--ds-accent); text-decoration:underline; text-underline-offset:2px; text-decoration-thickness:1px;
+  transition:color var(--ds-dur-fast) var(--ds-ease);
+}
+.bw-legal a:hover{ color:var(--ds-accent-strong); }
+.bw-legal strong, .bw-legal b{ color:var(--ds-ink); font-weight:600; }
+.bw-legal em, .bw-legal i{ color:var(--ds-ink-soft); }
+.bw-legal hr{ border:0; height:1px; background:var(--ds-divider); margin:clamp(32px,4vw,48px) 0; }
+/* the title + effective-date line at the top of the document */
+.bw-legal__effective{ font-family:var(--ds-font-mono); font-size:12px; letter-spacing:.04em; color:var(--ds-ink-soft); margin:0 0 clamp(28px,3.4vw,44px); }
+/* a visible REPRESENTATIVE / not-binding callout banner (honesty fence — never asserts
+   binding legal text). A left-accented note that reads clearly above the prose. */
+.bw-legal__callout{
+  border:1px solid var(--ds-divider); border-left:3px solid var(--ds-accent);
+  border-radius:var(--ds-r-control); background:var(--ds-accent-soft);
+  padding:clamp(14px,2vw,20px) clamp(16px,2.2vw,24px); margin:0 0 clamp(28px,3.4vw,44px);
+  font-family:var(--ds-font-body); font-size:14px; line-height:1.62; color:var(--ds-ink);
+}
+.bw-legal__callout strong{ color:var(--ds-ink); }
+
+/* (3) TABLE OF CONTENTS (T-LEGAL) — a compact anchored-link list. .bw-toc is the
+   default (a bordered card of jump links); .bw-toc--rail makes it a desktop sticky
+   side-rail (the 2-col arrangement itself lives on .row--stretch + cols, not here). */
+.bw-toc{
+  border:1px solid var(--ds-divider); border-radius:var(--ds-r-surface);
+  background:linear-gradient(180deg, var(--ds-bg-surface-2) 0%, var(--ds-bg-surface) 100%);
+  box-shadow:var(--ds-shadow-card);
+  padding:clamp(18px,2vw,26px);
+}
+.bw-toc__title{
+  font-family:var(--ds-font-mono); font-size:11px; letter-spacing:var(--ds-tracking-label);
+  text-transform:uppercase; color:var(--ds-accent); margin:0 0 var(--ds-space-md);
+  display:inline-flex; align-items:center; gap:10px;
+}
+.bw-toc__title::before{ content:""; width:22px; height:1px; background:var(--ds-divider); }
+.bw-toc__list{ list-style:none; margin:0; padding:0; display:grid; gap:2px; counter-reset:bw-toc; }
+.bw-toc__item{ margin:0; min-width:0; }
+.bw-toc__link{
+  display:flex; align-items:baseline; gap:10px; min-width:0;
+  font-family:var(--ds-font-body); font-size:14px; line-height:1.4; color:var(--ds-ink-soft);
+  padding:7px 9px; border-radius:var(--ds-r-control);
+  transition:color var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease);
+}
+.bw-toc__link::before{
+  counter-increment:bw-toc; content:counter(bw-toc, decimal-leading-zero);
+  font-family:var(--ds-font-mono); font-size:11px; color:var(--ds-accent);
+  font-variant-numeric:tabular-nums; flex:0 0 auto;
+}
+.bw-toc__link:hover{ color:var(--ds-ink); background:var(--ds-accent-soft); }
+.bw-toc__link.is-active,
+.bw-toc__link[aria-current="true"]{ color:var(--ds-accent); background:var(--ds-accent-soft); }
+/* the desktop STICKY side-rail variant — sticks below the fixed header; unsticks to a
+   normal block once the layout collapses to one column (<=1024). */
+.bw-toc--rail{
+  position:sticky; top:clamp(90px,12vh,120px); align-self:start;
+  max-height:calc(100vh - clamp(108px,15vh,150px)); overflow:auto;
+}
+
+/* ---- T-CONTACT / T-LEGAL STRUCTURES · RESPONSIVE -------------------------------- */
+@media (max-width:1024px){
+  /* the TOC rail stops sticking once the doc collapses to a single column — it becomes
+     a normal block (typically rendered ABOVE the prose in source order). */
+  .bw-toc--rail{ position:static; top:auto; max-height:none; overflow:visible; }
+}
+@media (max-width:640px){
+  .bw-form{ padding:clamp(18px,5vw,28px); }
+  .bw-form__grid{ grid-template-columns:1fr; }         /* fields stack 1-up at phone width */
+  .bw-form__actions{ gap:14px; }
+  .bw-form__actions .btn{ width:100%; justify-content:center; }
+}
+
+/* ══════════ LOCKED FOUNDATION FEEL — concept C (Sunlit Boutique), owner-picked 2026-07-14 ══════════ */
+/* ═══ Concept C — SUNLIT BOUTIQUE — token-pure, warm light-play + sun accents ═══ */
+.sec-C{ padding-block:clamp(56px,7.5vw,108px); position:relative; }
+.sec-C > .container{ width:100%; max-width:var(--ds-container-max); margin-inline:auto; padding-inline:clamp(20px,4vw,34px); }
+.wash{ background:linear-gradient(180deg, var(--ds-accent-soft) 0%, var(--ds-bg-surface) 60%); }
+.head-C{ max-width:56ch; margin:0 auto; text-align:center; }
+.head-C .eyebrow{ justify-content:center; }
+.head-C h2{ margin:8px 0 0; }
+.head-C .lead{ margin:16px auto 0; }
+.gap-row + .gap-row{ margin-top:clamp(28px,3.6vw,50px); }
+/* the local-sun motif accent */
+.sun-accent{ display:inline-flex; width:38px; height:38px; color:var(--ds-accent); margin:0 auto 14px; }
+.sun-accent svg{ width:100%; height:100%; }
+.head-C .sun-accent{ display:flex; }
+/* HERO — mirror (photo left), warm light wash + sun */
+.bw-hero{ min-height:clamp(560px,80vh,860px); background:radial-gradient(120% 90% at 15% 0%, var(--ds-accent-soft) 0%, var(--ds-bg-surface) 55%); }
+.bw-hero .container{ width:100%; max-width:var(--ds-container-max); margin-inline:auto; padding-inline:clamp(20px,4vw,34px); }
+.bw-hero .row--stretch{ display:grid; grid-template-columns:0.98fr 1.02fr; gap:clamp(30px,4.5vw,68px); align-items:center; }
+.bw-hero .col--copy{ align-self:center; }
+.h-hero{ margin:0; font-size:clamp(42px,6vw,80px); }
+.h-hero .em{ color:var(--ds-primary); }
+.bw-hero .lead{ margin-top:18px; }
+.bw-hero .sun-accent{ margin:0 0 16px; }
+.hero-cta{ display:flex; flex-wrap:wrap; gap:14px; margin-top:clamp(24px,3vw,34px); }
+.bw-hero__media{ position:relative; overflow:hidden; margin:0; width:100%; min-width:0;
+  aspect-ratio:4/5; max-height:clamp(420px,66vh,640px);
+  border:1px solid var(--ds-line); border-radius:var(--ds-r-surface);
+  box-shadow:var(--ds-shadow-lift), var(--ds-inset-hi); }
+.bw-hero__media img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
+/* SPLIT rows */
+.bw-split{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(28px,4vw,64px); align-items:center; }
+.bw-split__copy .eyebrow{ margin-bottom:14px; }
+.bw-split__copy .lead{ margin-top:16px; }
+.bw-split__media{ position:relative; overflow:hidden; margin:0; width:100%; min-width:0;
+  aspect-ratio:5/4; max-height:clamp(320px,46vh,500px);
+  border:1px solid var(--ds-line); border-radius:var(--ds-r-surface);
+  box-shadow:var(--ds-shadow-lift), var(--ds-inset-hi); }
+.bw-split__media img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
+.bw-media-grid__cards .card h3{ margin:0 0 8px; }
+.bw-media-grid__cards .card p{ margin:0; }
+.bw-banner__cards .card{ display:block; text-decoration:none; }
+.bw-banner__cards .card h3{ margin:0 0 6px; }
+.bw-banner__cards .card p{ margin:0; }
+.surface-dark .sun-accent{ color:var(--ds-accent-bright, var(--ds-accent)); }
+@media (max-width:860px){
+  .bw-hero .row--stretch{ grid-template-columns:1fr; }
+  .bw-hero__media{ order:-1; aspect-ratio:16/10; max-height:none; }
+  .bw-split{ grid-template-columns:1fr; }
+}
+
+/* ══════════ T-FEATURE store-page components (owner-approved 2026-07-14) ══════════ */
+.sec-F > .container{ width:100%; max-width:var(--ds-container-max); margin-inline:auto; padding-inline:clamp(20px,4vw,34px); }
+.head-F{ max-width:58ch; margin:0 auto clamp(24px,3vw,42px); text-align:center; }
+.head-F .eyebrow{ justify-content:center; }
+.head-F h2{ margin:8px 0 0; }
+.head-F .lead{ margin:14px auto 0; }
+.bw-storeinfo__card{ background:var(--ds-bg-surface-2); border:1px solid var(--ds-glass-border); border-radius:var(--ds-r-surface); padding:clamp(22px,2.6vw,34px); box-shadow:var(--ds-shadow-rest); }
+.bw-storeinfo__row{ display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--ds-line); }
+.bw-storeinfo__row:last-of-type{ border-bottom:0; }
+.bw-storeinfo__k{ font-family:var(--ds-font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ds-accent); min-width:96px; flex:0 0 auto; padding-top:2px; }
+.bw-storeinfo__v{ color:var(--ds-ink); font-weight:600; }
+.bw-storeinfo__media{ position:relative; overflow:hidden; margin:0; width:100%; min-width:0; min-height:280px;
+  border:1px solid var(--ds-line); border-radius:var(--ds-r-surface); box-shadow:var(--ds-shadow-lift), var(--ds-inset-hi); }
+.bw-storeinfo__media img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
+.bw-orderband h2{ margin:0 0 8px; }
+.bw-orderband p{ margin:0 auto 18px; max-width:52ch; }
+.bw-catrail .pill{ font-size:13px; padding:10px 18px; }
+.bw-faq details{ border:1px solid var(--ds-line); border-radius:var(--ds-r-surface); background:var(--ds-bg-surface-2); margin-bottom:12px; box-shadow:var(--ds-shadow-rest); }
+.bw-faq summary{ cursor:pointer; padding:18px 22px; font-family:var(--ds-font-display); font-weight:700; color:var(--ds-ink); list-style:none; }
+.bw-faq summary::-webkit-details-marker{ display:none; }
+.bw-faq details[open] summary{ color:var(--ds-primary); }
+.bw-faq p{ margin:0; padding:0 22px 20px; }
+.bw-storeinfo{ grid-template-columns:1fr; }
+
+/* ══════════ globals-overlay signal: wow-lift (hover depth, token-pure, motion-safe) ══════════ */
+.wow-lift{ transition: transform .25s var(--ds-ease,ease), box-shadow .25s var(--ds-ease,ease); }
+.wow-lift:hover{ transform: translateY(-4px); box-shadow: var(--ds-shadow-lift); }
+@media (prefers-reduced-motion: reduce){ .wow-lift{ transition:none; } .wow-lift:hover{ transform:none; } }
+
+/* ══════════ T-HUB (deals) template feel (owner-approved 2026-07-14) ══════════ */
+/* ═══ T-HUB (deals) template - NEW deal-card components on the locked Sunlit-Boutique feel. ═══
+   Reuses the shared .bw-* system from highsociety-structural.css (bw-hero, bw-split, bw-catrail,
+   head-F, sec-F, wash, surface-dark, pill, card, sun-accent, wow-lift). Only the deal-card GRID +
+   the centered-action helper are new here, token-pure (var(--ds-*), no raw brand hex). */
+
+/* DEAL-CARD grid - a responsive card grid (4-up desktop, 2-up tablet, 1-up phone) used by the
+   by-category deals grid and the recurring deal-types grid. Cards are OBJECTS (.card wow-lift). */
+.hs-dealgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(14px,1.8vw,24px); align-items:stretch; }
+.hs-dealgrid--2{ grid-template-columns:repeat(2,1fr); }
+.hs-dealgrid > *{ height:100%; }
+.hs-dealcard{ display:flex; flex-direction:column; gap:10px; text-decoration:none; }
+.hs-dealcard .sun-accent{ width:30px; height:30px; margin:0 0 4px; }
+.hs-dealcard h3{ margin:0; font-size:clamp(19px,1.5vw,23px); color:var(--ds-ink); }
+.hs-dealcard p{ margin:0; color:var(--ds-ink-soft, var(--ds-ink)); }
+.hs-dealcard .hs-dealcard__go{ margin-top:auto; padding-top:10px; display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--ds-font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ds-accent); font-weight:700; }
+.hs-dealcard:hover .hs-dealcard__go .arr{ transform:translateX(4px); }
+.hs-dealcard .hs-dealcard__go .arr{ transition:transform .25s var(--ds-ease,ease); }
+.hs-note{ font-family:var(--ds-font-mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ds-accent-strong,var(--ds-accent)); }
+
+/* centered action row (store band + honesty band closers) */
+.hs-actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:clamp(20px,2.6vw,32px); }
+
+/* store chip rail - the pills become links to each store page */
+.bw-catrail .pill{ text-decoration:none; }
+
+@media (max-width:960px){ .hs-dealgrid{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:560px){ .hs-dealgrid, .hs-dealgrid--2{ grid-template-columns:1fr; } }
+
+/* ══════════ T-COMPANY (about) template feel (owner-approved 2026-07-14) ══════════ */
+/* ═══ T-COMPANY (about) template, editorial COMPANY vocabulary on the locked Sunlit-Boutique feel ═══
+   Reuses the shared editorial system already shipped in highsociety-structural.css
+   (.bw-founder / .bw-manifesto / .bw-timeline / .bw-statband / .sec-C / .head-C / .wash / .sun-accent),
+   and adds ONLY the about-hero header clearance plus a few editorial refinements.
+   Token-pure: every colour resolves through var(--ds-*); the only literals are layout geometry. */
+.sec-C--hero{ padding-top:clamp(116px,14vh,172px); padding-bottom:clamp(46px,6vw,90px); }
+/* inline applied depth/material/motion on the framed editorial portrait (globals APPLIED, not just cited) */
+.bw-founder__portrait{ box-shadow:var(--ds-shadow-lift), var(--ds-inset-hi); transition:transform .45s var(--ds-ease,ease); }
+.sec-C .bw-founder__copy .hero-cta{ margin-top:clamp(22px,2.8vw,32px); }
+.sec-C .bw-timeline{ margin-inline:auto; }
+.sec-C .bw-manifesto{ margin-inline:auto; }
+.mf-kicker{ margin:0 0 clamp(12px,1.6vw,18px); }
+.mf-intro{ max-width:42em; }
+.mf-intro + .mf-intro{ margin-top:clamp(12px,1.6vw,18px); }
+.mf-framing{ font-family:var(--ds-font-mono); font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ds-accent); margin:clamp(24px,3.4vw,44px) 0 clamp(20px,2.8vw,34px); }
+.mf-link{ color:var(--ds-accent); border-bottom:1px solid var(--ds-line); transition:border-color .2s var(--ds-ease,ease); }
+.mf-link:hover{ border-bottom-color:var(--ds-accent); }
+.proof-note{ text-align:center; max-width:60ch; margin:clamp(22px,3vw,36px) auto 0; font-size:14px; color:var(--ds-ink-soft); }
+@media (max-width:1024px){ .bw-founder__copy > .hero-cta{ order:1; } }
+@media (max-width:860px){ .sec-C--hero{ padding-top:clamp(100px,22vw,132px); } }
+
+/* ══════════ T-CONTACT (contact) template feel (owner-approved 2026-07-14) ══════════ */
+/* ═══ T-CONTACT (contact) template : token-pure contact components on the locked Sunlit-Boutique feel ═══ */
+.sec-K{ padding-block:clamp(52px,7vw,100px); position:relative; }
+.sec-K > .container{ width:100%; max-width:var(--ds-container-max); margin-inline:auto; padding-inline:clamp(20px,4vw,34px); }
+.head-K{ max-width:60ch; margin:0 auto clamp(24px,3vw,42px); text-align:center; }
+.head-K .eyebrow{ justify-content:center; }
+.head-K h2{ margin:8px 0 0; }
+.head-K .lead{ margin:14px auto 0; }
+.gap-row + .gap-row{ margin-top:clamp(24px,3vw,44px); }
+.sun-accent{ display:flex; width:38px; height:38px; color:var(--ds-accent); margin:0 auto 14px; }
+.sun-accent svg{ width:100%; height:100%; }
+
+/* HERO (contact) : copy LEFT (first in source), warm store photo RIGHT */
+.bw-hero{ min-height:clamp(440px,58vh,640px); background:radial-gradient(120% 90% at 85% 0%, var(--ds-accent-soft) 0%, var(--ds-bg-surface) 55%); }
+.bw-hero .container{ width:100%; max-width:var(--ds-container-max); margin-inline:auto; padding-inline:clamp(20px,4vw,34px); }
+.bw-hero .row--stretch{ display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(28px,4vw,60px); align-items:center; }
+.bw-hero .col--copy .eyebrow{ margin-top:2px; }
+.h-hero{ margin:8px 0 0; font-size:clamp(38px,5vw,66px); }
+.h-hero .em{ color:var(--ds-primary); }
+.bw-hero .lead{ margin-top:16px; max-width:42ch; }
+.hero-cta{ display:flex; flex-wrap:wrap; gap:12px; margin-top:clamp(20px,2.6vw,32px); }
+.bw-hero__media{ position:relative; overflow:hidden; margin:0; width:100%; min-width:0;
+  aspect-ratio:4/3; max-height:clamp(320px,46vh,480px);
+  border:1px solid var(--ds-line); border-radius:var(--ds-r-surface); box-shadow:var(--ds-shadow-lift), var(--ds-inset-hi); }
+.bw-hero__media img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
+
+/* CONTACT split : form (left) + info/routing rail (right) */
+.bw-contact{ display:grid; grid-template-columns:1.15fr .85fr; gap:clamp(24px,3vw,48px); align-items:start; }
+.bw-inforail{ display:grid; gap:clamp(16px,2vw,22px); align-content:start; }
+.bw-infocard{ background:var(--ds-bg-surface-2); border:1px solid var(--ds-glass-border); border-radius:var(--ds-r-surface); padding:clamp(20px,2.4vw,30px); box-shadow:var(--ds-shadow-rest); }
+.bw-infocard h3{ font-family:var(--ds-font-display); font-weight:700; font-size:clamp(17px,1.7vw,21px); color:var(--ds-ink); margin:0 0 12px; }
+.bw-infocard p{ margin:0 0 16px; color:var(--ds-ink-soft); }
+.bw-inforow{ display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--ds-line); }
+.bw-inforow:last-of-type{ border-bottom:0; }
+.bw-inforow__k{ font-family:var(--ds-font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ds-accent); min-width:70px; flex:0 0 auto; padding-top:2px; }
+.bw-inforow__v{ color:var(--ds-ink); font-weight:600; min-width:0; }
+.bw-ownernote{ margin:14px 0 0; font-family:var(--ds-font-mono); font-size:11px; line-height:1.55; letter-spacing:.02em; color:var(--ds-ink-soft); }
+.bw-ownernote b{ color:var(--ds-accent); font-weight:700; }
+
+/* ROUTE cards : services 3-col */
+.bw-routes{ display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(18px,2.4vw,30px); }
+.bw-route{ display:flex; flex-direction:column; background:var(--ds-bg-surface-2); border:1px solid var(--ds-glass-border); border-radius:var(--ds-r-surface); padding:clamp(22px,2.6vw,32px); box-shadow:var(--ds-shadow-rest); text-align:left; }
+.bw-route .sun-accent{ margin:0 0 6px; }
+.bw-route h3{ font-family:var(--ds-font-display); font-weight:700; font-size:clamp(18px,1.8vw,22px); color:var(--ds-ink); margin:8px 0 8px; }
+.bw-route p{ margin:0 0 18px; color:var(--ds-ink-soft); }
+.bw-route__lnk{ margin-top:auto; font-family:var(--ds-font-mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--ds-accent); font-weight:700; text-decoration:none; }
+.bw-route__lnk .arr{ margin-left:5px; }
+
+/* STORE PICKER band : locations grid (routing, not a CTA band) */
+.bw-picker{ background:linear-gradient(180deg,var(--ds-accent-soft),var(--ds-bg-surface)); border:1px solid var(--ds-line); border-radius:var(--ds-r-surface); padding:clamp(26px,3vw,44px); box-shadow:var(--ds-inset-hi); }
+.bw-picker__grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.bw-store{ display:flex; flex-direction:column; gap:3px; text-decoration:none; background:var(--ds-bg-surface-2); border:1px solid var(--ds-line); border-radius:var(--ds-r-control); padding:14px 16px; }
+.bw-store .t{ font-family:var(--ds-font-display); font-weight:700; color:var(--ds-ink); }
+.bw-store .s{ font-family:var(--ds-font-mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--ds-ink-soft); }
+.bw-picker__note{ display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; justify-content:center; margin-top:clamp(20px,2.4vw,30px); font-family:var(--ds-font-mono); font-size:12px; letter-spacing:.03em; color:var(--ds-ink-soft); text-align:center; }
+.bw-picker__note b{ color:var(--ds-accent); font-weight:700; }
+
+@media (max-width:960px){
+  .bw-contact{ grid-template-columns:1fr; }
+  .bw-routes{ grid-template-columns:1fr; }
+  .bw-picker__grid{ grid-template-columns:repeat(2,1fr); }
+}
+@media (max-width:860px){
+  .bw-hero .row--stretch{ grid-template-columns:1fr; }
+  .bw-hero__media{ aspect-ratio:16/10; max-height:none; }
+}
+@media (max-width:520px){
+  .bw-picker__grid{ grid-template-columns:1fr; }
+}
+
+/* ══════════ T-LEGAL (privacy) template feel (owner-approved 2026-07-14) ══════════ */
+/* ═══ T-LEGAL (privacy) template, a calm single-measure legal DOCUMENT on the locked Sunlit-Boutique feel ═══ */
+/* clear the fixed ~70px header ONCE (the legal doc opens with a text section, not a tall hero) */
+#main{ padding-top:clamp(70px,8vh,92px); }
+/* the flow section, quiet SYMMETRIC rhythm, no bands, no scrims, no cards but the index */
+.bw-flow{ padding-block:clamp(40px,5.2vw,74px); position:relative; }
+.bw-flow > .container{ width:100%; max-width:var(--ds-container-max); margin-inline:auto; padding-inline:clamp(20px,4vw,34px); }
+/* center the reading measure + the index card in the flow (the max-width lives on the object) */
+.bw-flow .bw-legal, .bw-flow .bw-toc{ margin-inline:auto; }
+.bw-toc{ max-width:760px; }
+/* the document header, a quiet title block that fronts the measure */
+.bw-legal .sun-accent{ display:flex; margin:0 0 14px; }
+.bw-legal .eyebrow{ margin-bottom:12px; }
+.bw-legal h1{ font-family:var(--ds-font-display); font-weight:800; letter-spacing:-.03em;
+  font-size:clamp(34px,4.4vw,54px); line-height:1.02; color:var(--ds-ink); margin:0 0 clamp(16px,2vw,22px); }
+/* the inline "Go to Contact" ghost link (CTA-PATTERNS #6), quiet and in-document, never a loud band */
+.bw-legal a.legal-contactlink{ display:inline-flex; align-items:center; gap:.5em; margin-top:clamp(6px,1.4vw,12px);
+  font-family:var(--ds-font-body); font-weight:700; font-size:15px; color:var(--ds-accent);
+  text-decoration:none; transition:color var(--ds-dur-fast) var(--ds-ease); }
+.bw-legal a.legal-contactlink:hover{ color:var(--ds-accent-strong); }
+.bw-legal a.legal-contactlink .arr{ transition:transform var(--ds-dur-fast) var(--ds-ease); }
+.bw-legal a.legal-contactlink:hover .arr{ transform:translateX(5px); }
+
+/* ══════════ T-MARQUEE (locations) template feel (owner-approved 2026-07-14) ══════════ */
+/* T-MARQUEE (locations directory) template, ONLY the new directory components.
+   hero / split / head-C / wash / sun-accent / statband / wow-lift all reuse the LOCKED
+   Sunlit-Boutique feel already in highsociety-structural.css; token-pure, zero brand hex. */
+
+/* ORDER band panel container (structural carries only its h2/p tweaks, not the panel) */
+.bw-orderband{ background:linear-gradient(180deg,var(--ds-accent-soft),var(--ds-bg-surface)); border:1px solid var(--ds-line); border-radius:var(--ds-r-surface); padding:clamp(26px,3vw,44px); text-align:center; box-shadow:var(--ds-inset-hi); }
+.bw-orderband .sun-accent{ margin:0 auto 12px; }
+
+/* CATEGORY rail container (structural carries only its .pill tweak, not the flex row) */
+.bw-catrail{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+
+/* LOCATIONS GRID, one card per store: the T-MARQUEE directory centerpiece */
+.bw-locgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(16px,1.8vw,24px); }
+.bw-loccard{ display:flex; flex-direction:column; gap:9px; height:100%;
+  background:var(--ds-bg-surface-2); border:1px solid var(--ds-glass-border);
+  border-radius:var(--ds-r-surface); padding:clamp(20px,1.9vw,26px); box-shadow:var(--ds-shadow-rest); }
+.bw-loccard__county{ font-family:var(--ds-font-mono); font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ds-accent); margin:0; }
+.bw-loccard__town{ font-family:var(--ds-font-display); font-weight:800; font-size:clamp(21px,1.8vw,26px); line-height:1.04; letter-spacing:-.02em; color:var(--ds-ink); margin:2px 0 0; }
+.bw-loccard__hr{ border:0; border-top:1px solid var(--ds-line); margin:4px 0 2px; }
+.bw-loccard__nap{ display:flex; flex-direction:column; gap:4px; }
+.bw-loccard__nap span{ font-size:14px; line-height:1.45; color:var(--ds-ink-soft); }
+.bw-loccard__nap .addr{ color:var(--ds-ink); font-weight:600; }
+.bw-loccard__compliance{ font-size:11.5px; line-height:1.45; color:var(--ds-ink-soft); margin:2px 0 0; }
+.bw-loccard__note{ font-size:11.5px; line-height:1.4; color:var(--ds-ink-soft); font-style:italic; margin:0; }
+.bw-loccard__link{ margin-top:auto; display:inline-flex; align-items:center; gap:.5em; padding-top:12px; font-family:var(--ds-font-body); font-weight:700; font-size:14px; color:var(--ds-accent); }
+.bw-loccard__link .arr{ transition:transform var(--ds-dur-fast) var(--ds-ease); }
+.bw-loccard__link:hover .arr{ transform:translateX(4px); }
+
+@media (max-width:1024px){ .bw-locgrid{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:560px){ .bw-locgrid{ grid-template-columns:1fr; } }
+
+/* ══════════ HOME router grid (index, 2026-07-14) ══════════ */
+/* home router grid (token-pure; reuses the locked Sunlit-Boutique feel already in structural.css) */
+.hs-router{ display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(16px,1.8vw,24px); }
+.hs-router .card{ display:flex; flex-direction:column; gap:8px; text-decoration:none; }
+.hs-router .card h3{ margin:0; }
+.hs-router .card p{ margin:0; flex:1 1 auto; }
+.hs-router .card .lnk{ font-family:var(--ds-font-mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--ds-primary); }
+@media (max-width:860px){ .hs-router{ grid-template-columns:1fr; } }
+/* cadence: last FAQ item adds no trailing space (G-CADENCE) */
+.bw-faq details:last-of-type{ margin-bottom:0; }

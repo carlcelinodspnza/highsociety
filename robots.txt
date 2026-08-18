@@ -1,0 +1,4 @@
+# High Society — PREVIEW build (work in progress, owner placeholders present).
+# Do NOT index the preview. Replace with an indexable robots.txt at real launch.
+User-agent: *
+Disallow: /

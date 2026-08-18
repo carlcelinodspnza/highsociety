@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Join The Society | High Society Loyalty Rewards</title>
+<meta name="description" content="Join The Society free and earn rewards on every purchase at all 8 High Society Michigan dispensaries: early strain drops, member pricing, and birthday rewards.">
+
+
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Hanken+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="_design/highsociety-tokens.css?v=35189210">
+  <link rel="stylesheet" href="_design/highsociety-chrome.css?v=eef1c517">
+  <link rel="stylesheet" href="_design/highsociety-structural.css?v=e4490bbe">
+
+</head>
+<body id="top">
+
+<a class="skip" href="#main">Skip to content</a>
+
+
+<header class="site-header" id="site-header">
+  <div class="container site-header__bar">
+
+    <a class="brand" href="index.html" aria-label="High Society - home">
+      <img class="brand__logo" src="assets/hs-banner_logo.webp" alt="High Society Cannabis">
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <ul class="site-nav__list">
+
+        
+        <li class="site-nav__item has-mega">
+          <button class="site-nav__trigger" id="mega-trigger" type="button"
+                  aria-haspopup="true" aria-expanded="false" aria-controls="mega">
+            Locations
+            <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+
+          <div class="mega" id="mega" role="menu" aria-label="Locations" hidden>
+            <div class="mega__inner">
+
+              
+              <a class="mega__feature" role="menuitem" href="dispensary-locations.html">
+                <img src="assets/hs-Location_Card_big.webp" alt="Inside a High Society neighborhood dispensary in Michigan">
+                <span class="eyebrow">Eight neighborhoods</span>
+                <span class="ttl">Find your local <span class="accent">shop</span></span>
+                <span class="sub">Real budtenders, honest shelves, everyday deals. Walk in and we will help you find the right fit.</span>
+                <span class="lnk">See all stores -&gt;</span>
+              </a>
+
+              
+              <div class="mega__cols">
+                <div class="mega__colhead">All 8 Michigan stores</div>
+                <ul class="mega__grid">
+                  <li><a class="mega__store" role="menuitem" href="big-rapids.html"><span class="t">Big Rapids</span><span class="s">Mecosta County</span></a></li>
+                  <li><a class="mega__store" role="menuitem" href="birch-run.html"><span class="t">Birch Run</span><span class="s">Saginaw County</span></a></li>
+                  <li><a class="mega__store" role="menuitem" href="charlotte.html"><span class="t">Charlotte</span><span class="s">Eaton County</span></a></li>
+                  <li><a class="mega__store" role="menuitem" href="east-lansing.html"><span class="t">East Lansing</span><span class="s">Ingham County</span></a></li>
+                  <li><a class="mega__store" role="menuitem" href="lenox.html"><span class="t">Lenox / New Haven</span><span class="s">Macomb County</span></a></li>
+                  <li><a class="mega__store" role="menuitem" href="mount-pleasant.html"><span class="t">Mount Pleasant</span><span class="s">Isabella County</span></a></li>
+                  <li><a class="mega__store" role="menuitem" href="new-buffalo.html"><span class="t">New Buffalo</span><span class="s">Berrien County</span></a></li>
+                  <li><a class="mega__store" role="menuitem" href="saline.html"><span class="t">Saline</span><span class="s">Washtenaw County</span></a></li>
+                </ul>
+                <div class="mega__foot">
+                  <span class="mega__note">Open daily. <b>Michigan CRA licensed · 21+</b></span>
+                  <a class="mega__all" role="menuitem" href="dispensary-locations.html">All Michigan stores -&gt;</a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </li>
+
+        <li class="site-nav__item"><a class="site-nav__link" href="deals.html">Deals</a></li>
+        <li class="site-nav__item"><a class="site-nav__link" href="loyalty.html">Loyalty</a></li>
+        <li class="site-nav__item"><a class="site-nav__link" href="about.html">About</a></li>
+        <li class="site-nav__item"><a class="site-nav__link" href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      
+      <a class="btn btn-primary" href="dispensary-locations.html">Shop the Menu</a>
+      
+      <button class="burger" id="burger" type="button"
+              aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+        <span class="burger__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+
+  </div>
+</header>
+
+
+<div class="drawer-backdrop" id="drawer-backdrop" data-open="false" hidden></div>
+
+<nav class="site-drawer" id="mobile-drawer" aria-label="Menu" aria-hidden="true" data-open="false" hidden>
+  <div class="drawer__head">
+    <a class="brand" href="index.html" aria-label="High Society - home">
+      <img class="brand__logo" src="assets/hs-banner_logo.webp" alt="High Society Cannabis">
+    </a>
+    <button class="drawer__close" id="drawer-close" type="button" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  
+  <div class="drawer__nav">
+    <a class="drawer__link" href="dispensary-locations.html">Locations</a>
+    <a class="drawer__link" href="deals.html">Deals</a>
+    <a class="drawer__link" href="loyalty.html">Loyalty</a>
+    <a class="drawer__link" href="about.html">About</a>
+    <a class="drawer__link" href="contact.html">Contact</a>
+  </div>
+
+  
+  <div class="drawer__foot">
+    <a class="btn btn-primary btn-block" href="dispensary-locations.html">Shop the Menu</a>
+    <p class="drawer__nap">
+      <strong>High Society Cannabis</strong>
+      Eight neighborhood shops across Michigan, Big Rapids to Saline. See each store page for address and hours.
+    </p>
+    <span class="drawer__cra">Michigan CRA licensed · 21+</span>
+  </div>
+</nav>
+
+
+<main id="main">
+
+
+
+<section class="bw-hero">
+  <div class="container"><div class="row row--stretch">
+    <div class="col col--grow"><figure class="bw-hero__media"><img src="assets/gen-loyalty-warm.jpg" alt="A returning customer warmly greeted at a High Society counter"></figure></div>
+    <div class="col col--grow col--copy"><span class="sun-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="eyebrow">Join The Society</span><h1 class="h-hero">Rewards on <span class="em">everything</span> you buy.</h1>
+      <p class="lead">Join The Society free and start earning on every purchase, at all 8 of our Michigan neighborhood shops. Early strain drops, member pricing, and birthday rewards come with it.</p>
+      <div class="hero-cta"><a class="btn btn-primary" href="loyalty.html">Join The Society <span class="arr">&rarr;</span></a><a class="btn btn-secondary" href="dispensary-locations.html">Shop the Menu</a></div></div>
+  </div></div>
+</section>
+
+<section class="sec-C wash">
+  <div class="container">
+    <div class="row gap-row"><div class="col col--full"><div class="bw-head head-C"><span class="sun-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="eyebrow">Everything membership gets you</span><h2>Free to join, worth it every visit.</h2></div></div></div>
+    <div class="row gap-row"><div class="col col--full"><div class="bw-media-grid">
+      <figure class="bw-media-grid__media"><img src="assets/gen-hero-warm-store.jpg" alt="A member being helped at the High Society counter"></figure>
+      <div class="bw-media-grid__cards">
+        
+        <article class="card wow-lift"><h3>Early strain drops</h3><p>Get access to new drops before they hit the floor.</p></article>
+        <article class="card wow-lift"><h3>Member pricing</h3><p>Special pricing on the menu, just for members.</p></article>
+        <article class="card wow-lift"><h3>Birthday rewards</h3><p>A little something to mark your day.</p></article>
+        <article class="card wow-lift"><h3>Points on everything</h3><p>Earn across the whole menu, redeem across the whole menu.</p></article>
+      </div>
+    </div></div></div>
+    
+  </div>
+</section>
+
+<section class="sec-C surface-dark">
+  <div class="container"><div class="row"><div class="col col--full"><div class="bw-split">
+    <div class="bw-split__copy"><span class="sun-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="eyebrow">Loyalty you can count on</span><h2>Rewards on the whole menu.</h2>
+      <p class="lead">A lot of programs lock your points to one house brand. Ours works differently: earn across the whole menu and redeem across the whole menu, from flower to edibles to accessories. Local and independent since 2020, built to be dependable order after order. Prices vary and change daily, so see the live menu for what is in stock now.</p>
+      <div class="hero-cta"><a class="btn btn-primary" href="loyalty.html">Join The Society <span class="arr">&rarr;</span></a><a class="btn btn-secondary" href="deals.html">See the deals</a></div></div>
+    <figure class="bw-split__media"><img src="assets/gen-product-context-shelf.jpg" alt="A tidy, warmly lit High Society product shelf"></figure>
+  </div></div></div></div>
+</section>
+
+<section class="sec-C">
+  <div class="container">
+    <div class="row gap-row"><div class="col col--full"><div class="bw-head head-C"><span class="sun-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="eyebrow">How it works</span><h2>Simple from the first order.</h2></div></div></div>
+    <div class="row gap-row"><div class="col col--full"><div class="bw-faq">
+      <details open><summary>How do I join?</summary><p>Sign up once, free, in-store at checkout or online. It takes about a minute.</p></details>
+      <details><summary>How do I earn?</summary><p>Earn on every order, whether you pick up in the shop or order from the live menu, then redeem on anything we carry.</p></details>
+      <details><summary>Does it work at every store?</summary><p>Yes. Your membership and rewards work at all 8 of our Michigan neighborhood shops.</p></details>
+      <details><summary>Is there an app?</summary><p>Track your rewards in one place. We will point you to the easiest way to keep track when you join.</p></details>
+    </div></div></div>
+    
+  </div>
+</section>
+</main>
+
+
+<section class="precta surface-dark" aria-labelledby="precta-title">
+  <div class="container precta__inner">
+    <div class="precta__copy">
+      <svg class="precta__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+      </svg>
+      <span class="eyebrow">Join The Society</span>
+      <h2 id="precta-title">Rewards that <span class="accent">show up.</span></h2>
+      <p class="precta__sub">Free to join. Earn points on every visit, unlock member-only deals, and get a warm welcome at all eight Michigan stores.</p>
+    </div>
+    <div class="precta__actions">
+      <a class="btn btn-primary" href="dispensary-locations.html">Shop the Menu</a>
+      <span class="precta__note">Michigan CRA licensed · 21+</span>
+    </div>
+  </div>
+</section>
+
+
+<footer class="site-footer">
+
+  <div class="container site-footer__top">
+    <div class="footer__brand-block">
+      <span class="footer__brand-top">
+        <img class="brand__logo" src="assets/hs-banner_logo.webp" alt="High Society Cannabis">
+        <svg class="footer__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+      </span>
+      <p class="footer__blurb">Warm, local, and independent.</p>
+      <p class="footer__nap">
+        <strong>High Society Cannabis</strong>
+        Serving Big Rapids to Saline. See each store page for address and hours.
+      </p>
+      <span class="footer__badge">Michigan CRA licensed <b>· 21+</b></span>
+    </div>
+
+    <div class="footer__col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="deals.html">Deals</a></li>
+        <li><a href="loyalty.html">Join The Society</a></li>
+        <li><a href="dispensary-locations.html">Find a Store</a></li>
+      </ul>
+    </div>
+
+    <div class="footer__col">
+      <h4>Locations</h4>
+      <ul>
+        <li><a href="big-rapids.html">Big Rapids</a></li>
+        <li><a href="birch-run.html">Birch Run</a></li>
+        <li><a href="charlotte.html">Charlotte</a></li>
+        <li><a href="east-lansing.html">East Lansing</a></li>
+        <li><a href="lenox.html">Lenox / New Haven</a></li>
+        <li><a href="mount-pleasant.html">Mount Pleasant</a></li>
+        <li><a href="new-buffalo.html">New Buffalo</a></li>
+        <li><a href="saline.html">Saline</a></li>
+      </ul>
+    </div>
+
+    <div class="footer__col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="about.html">About</a></li>
+        <li><a href="careers.html">Careers</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="footer__col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="privacy.html">Privacy Policy</a></li>
+        <li><a href="terms.html">Terms &amp; Conditions</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="site-footer__bottom">
+    <div class="container site-footer__bottom-inner">
+      <span>&copy; 2026 High Society Cannabis. Your neighborhood Michigan shop.</span>
+      <span class="site-footer__legal">
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+(function(){
+  "use strict";
+  var HOVER_CLOSE_DELAY = 220;
+
+  /* ---- scroll: warm paper + hairline + depth on scroll ---- */
+  var header = document.getElementById('site-header');
+  var onScroll = function(){ header.classList.toggle('scrolled', window.scrollY > 8); };
+  onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
+
+  /* ================= MEGA (Locations) - hover + click + keyboard ================= */
+  var trigger = document.getElementById('mega-trigger');
+  var mega = document.getElementById('mega');
+  var megaLi = trigger ? trigger.closest('.has-mega') : null;
+  var hoverTimer = null;
+
+  function openMega(){
+    if(!mega) return;
+    clearTimeout(hoverTimer);
+    mega.hidden = false;
+    requestAnimationFrame(function(){ mega.setAttribute('data-open','true'); });
+    trigger.setAttribute('aria-expanded','true');
+  }
+  function closeMega(){
+    if(!mega) return;
+    mega.setAttribute('data-open','false');
+    trigger.setAttribute('aria-expanded','false');
+    window.setTimeout(function(){ if(mega.getAttribute('data-open')!=='true') mega.hidden = true; }, 240);
+  }
+  function isMegaOpen(){ return trigger.getAttribute('aria-expanded')==='true'; }
+
+  if(trigger && megaLi){
+    trigger.addEventListener('click', function(e){ e.preventDefault(); isMegaOpen() ? closeMega() : openMega(); });
+    megaLi.addEventListener('mouseenter', function(){ if(window.matchMedia('(min-width:1101px)').matches){ clearTimeout(hoverTimer); openMega(); } });
+    megaLi.addEventListener('mouseleave', function(){ hoverTimer = setTimeout(closeMega, HOVER_CLOSE_DELAY); });
+    megaLi.addEventListener('focusout', function(e){ if(!megaLi.contains(e.relatedTarget)) closeMega(); });
+  }
+
+  /* ================= MOBILE DRAWER - open/close, focus, scroll-lock ================= */
+  var burger   = document.getElementById('burger');
+  var drawer   = document.getElementById('mobile-drawer');
+  var backdrop = document.getElementById('drawer-backdrop');
+  var closeBtn = document.getElementById('drawer-close');
+
+  function openDrawer(){
+    drawer.hidden = false; backdrop.hidden = false;
+    requestAnimationFrame(function(){ drawer.setAttribute('data-open','true'); backdrop.setAttribute('data-open','true'); });
+    drawer.setAttribute('aria-hidden','false');
+    burger.setAttribute('aria-expanded','true');
+    document.body.style.overflow = 'hidden';
+    var first = drawer.querySelector('.drawer__link');
+    if(first) first.focus();
+  }
+  function closeDrawer(){
+    drawer.setAttribute('data-open','false');
+    backdrop.setAttribute('data-open','false');
+    drawer.setAttribute('aria-hidden','true');
+    burger.setAttribute('aria-expanded','false');
+    document.body.style.overflow = '';
+    window.setTimeout(function(){ if(drawer.getAttribute('data-open')!=='true'){ drawer.hidden = true; backdrop.hidden = true; } }, 300);
+    if(document.activeElement && drawer.contains(document.activeElement)) burger.focus();
+  }
+  function isDrawerOpen(){ return burger.getAttribute('aria-expanded')==='true'; }
+
+  if(burger && drawer){
+    burger.addEventListener('click', function(){ isDrawerOpen() ? closeDrawer() : openDrawer(); });
+    closeBtn.addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+    drawer.querySelectorAll('.drawer__link, .drawer__foot a').forEach(function(a){ a.addEventListener('click', closeDrawer); });
+    drawer.addEventListener('keydown', function(e){
+      if(e.key !== 'Tab') return;
+      var f = drawer.querySelectorAll('a[href],button:not([disabled])');
+      if(!f.length) return;
+      var first = f[0], last = f[f.length-1];
+      if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    });
+  }
+
+  /* ---- global Escape : closes whichever surface is open ---- */
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    if(isDrawerOpen()) closeDrawer();
+    if(isMegaOpen()){ closeMega(); trigger.focus(); }
+  });
+
+  /* ---- click-outside closes the mega ---- */
+  document.addEventListener('click', function(e){
+    if(isMegaOpen() && megaLi && !megaLi.contains(e.target)) closeMega();
+  });
+})();
+</script>
+</body>
+</html>

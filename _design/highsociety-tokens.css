@@ -1,0 +1,132 @@
+/* =====================================================================================
+   HIGH SOCIETY - BRAND TOURNAMENT CONCEPT A · "NEIGHBORHOOD WARM"
+   tokens.css - the COMPLETE --ds-* token block per BRAND-TOKEN-SCHEMA.md
+   -------------------------------------------------------------------------------------
+   Derived from C7 visual-direction (surface_dominance=light · crimson #BF3025 kept ·
+   pushed WARMER + more LOCAL) - NOT copied from any other brand's hexes.
+   Palette temperature: warm cream/oat paper + crimson primary + terracotta/amber signature.
+   Theme polarity: LIGHT  ->  --ds-ink-heading = var(--ds-primary-deep).
+   All WCAG ratios below are sRGB relative-luminance (WCAG 2.1), computed for THIS palette.
+   ===================================================================================== */
+
+:root{
+  /* ---- COLOR - 17 required roles ------------------------------------------------ */
+  --ds-primary:#BF3025;        /* brand ACCENT / CTA surface (kept from C7). #fff-on-it 5.7:1 PASS */
+  --ds-primary-deep:#1C1512;   /* THE DARK GROUND - warm espresso near-black. section--dark + footer bg + heading ink.
+                                  --ds-ink-on-dark ON it = 16.4:1 PASS. NOT a deeper crimson. */
+  --ds-primary-soft:#F7E3DF;   /* pale crimson-rose tint - eyebrows, soft cards, tinted bands */
+  --ds-accent:#B85C2E;         /* terracotta - LARGE display / borders / icons / on-dark text only */
+  --ds-accent-ink:#96461E;     /* DARKENED terracotta - small text on light. 6.1:1 on surface · 6.4:1 on surface-2 · 5.6:1 on accent-soft - PASS */
+  --ds-accent-soft:#F6E7D9;    /* pale terracotta tint - soft accent backgrounds */
+  --ds-accent-deep:#8A3F1A;    /* DEEPENED terracotta - dark-band CTA surface + small text on light.
+                                  7.5:1 on #fff · 6.9:1 on surface · 6.3:1 on bg-warm; ink-on-dark ON it 6.8:1 - PASS */
+  --ds-accent-light:#E4A06A;   /* LIGHTENED terracotta - accent foreground on dark grounds.
+                                  8.2:1 on primary-deep · 7.1:1 on ink - PASS */
+  --ds-bg-surface:#FBF6EE;     /* PAGE - soft warm off-white (cream paper), never pure #fff */
+  --ds-bg-surface-2:#FFFDF8;   /* CARD / elevated - warm white floats above the cream page */
+  --ds-bg-warm:#F3E9DA;        /* deeper OAT - the .section--warm alternate band */
+  --ds-ink:#2A211C;            /* default body text - warm charcoal-brown. 12.9:1 on surface PASS */
+  --ds-ink-heading:var(--ds-primary-deep); /* THEME-POLAR: light brand -> = --ds-primary-deep (near-black) */
+  --ds-ink-soft:#6B5D52;       /* secondary text - warm taupe. 5.9:1 on surface PASS */
+  --ds-line:#E7DBCC;           /* borders / dividers - warm oat hairline */
+  --ds-ink-on-dark:#FBF3E9;    /* text on dark / accent surfaces - warm near-white */
+  --ds-scrim:rgba(28,21,18,.55); /* image-overlay legibility scrim - warm dark translucent */
+
+  /* ---- COLOR - optional roles --------------------------------------------------- */
+  --ds-warning:#D14545;        /* alert red (distinct from the crimson BRAND) - urgent flags only */
+  --ds-warning-soft:#F9E4E2;
+  --ds-success:#2E9E6B;        /* warm confirmation green - form valid states */
+  --ds-success-soft:#E1F3EA;
+  --ds-signature:#D98A3D;      /* SIGNATURE warm amber - the hand-drawn "local" sun/route mark flourish */
+
+  /* ---- GRADIENT GROUP (schema "Gradient" family) -------------------------------- */
+  --ds-accent-2:#E0A24A;       /* amber 2nd gradient stop */
+  --ds-grad-brand:linear-gradient(135deg,var(--ds-primary),var(--ds-accent));
+  --ds-grad-text:linear-gradient(100deg,var(--ds-accent-deep),var(--ds-primary));
+  --ds-grad-hero:linear-gradient(135deg,var(--ds-bg-warm),var(--ds-bg-surface) 58%,var(--ds-accent-soft));
+  --ds-fade-to-paper:linear-gradient(180deg,rgba(251,246,238,0) 0%,var(--ds-bg-surface) 65%);
+
+  /* ---- TYPOGRAPHY --------------------------------------------------------------- */
+  --ds-font-display:'Bricolage Grotesque','Obviously',system-ui,sans-serif; /* confident warm geometric-grotesque display (Obviously stand-in) */
+  --ds-font-body:'Hanken Grotesk','Blauer Nue',system-ui,sans-serif;        /* warm humanist grotesque body */
+  --ds-font-mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Consolas,monospace; /* labels / hex / numerics */
+
+  /* ---- RADIUS - 3 role tokens (Concept A: soft, generous) ----------------------- */
+  --ds-r-control:8px;          /* buttons / inputs / badges / tags / chips / bullets */
+  --ds-r-surface:16px;         /* cards / panels / media frames */
+  --ds-r-pill:999px;           /* full-round pills / avatars / flags */
+
+  /* ---- SHADOW - warm-tinted (dark = warm near-black rgb 28,21,18) ---------------- */
+  --ds-shadow-card:0 1px 3px rgba(28,21,18,.06),0 6px 20px rgba(28,21,18,.08);
+  --ds-shadow-lift:0 10px 30px rgba(28,21,18,.12),0 24px 60px rgba(28,21,18,.14);
+  --ds-shadow-rest:0 1px 2px rgba(28,21,18,.06);
+  --ds-shadow-card-2stop:0 4px 20px rgba(28,21,18,.07),0 12px 40px rgba(28,21,18,.10);
+
+  /* ---- SPACING scale (7 canonical steps) + layout ------------------------------- */
+  --ds-space-2xs:4px; --ds-space-xs:8px; --ds-space-sm:14px; --ds-space-md:24px;
+  --ds-space-lg:40px; --ds-space-xl:64px; --ds-space-2xl:96px;
+  --ds-section-py:clamp(64px,9vw,120px);
+  --ds-container-max:1140px;
+
+  /* ---- MOTION - the workhorse pair + the consumed set + count-up data ------------ */
+  --ds-ease:cubic-bezier(.32,.72,0,1);       /* warm settle */
+  --ds-dur:.28s;                              /* base transition */
+  --ds-dur-fast:.18s;                         /* micro-interactions / confident hover */
+  --ds-dur-slow:.6s;                          /* scroll-reveal / entrance */
+  --ds-ease-out:cubic-bezier(.2,.6,.2,1);     /* reveal / zoom / "arrive" */
+  --ds-dur-data:1.4s;                         /* OFF-SCALE - JS count-up (read via getComputedStyle) */
+
+  /* ---- Z-INDEX scale (8 semantic layers) ---------------------------------------- */
+  --ds-z-below:-1; --ds-z-base:0; --ds-z-raised:1;
+  --ds-z-sticky:1000; --ds-z-overlay:1040; --ds-z-drawer:1050; --ds-z-modal:1060; --ds-z-toast:1080;
+
+  /* ---- OPACITY scale ------------------------------------------------------------ */
+  --ds-opacity-muted:.72; --ds-opacity-disabled:.45; --ds-opacity-faint:.12;
+  --ds-opacity-scrim:.55; --ds-opacity-texture:.40; --ds-opacity-veil:.85;
+
+  /* ---- GLOBALS OVERLAY - modern-wow (15 tokens, warm-textured to this palette) --- */
+  --ds-glass-bg:rgba(28,21,18,.72);
+  --ds-glass-blur:blur(16px) saturate(160%);
+  --ds-glass-border:rgba(251,243,233,.14);
+  --ds-hairline:rgba(28,21,18,.10);
+  --ds-inset-hi:inset 0 1px 0 rgba(255,251,245,.55);
+  --ds-glow:0 0 40px rgba(191,48,37,.28);
+  --ds-glow-wash:radial-gradient(60% 70% at 72% 14%,rgba(191,48,37,.12),transparent 70%);
+  --ds-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  --ds-grid:linear-gradient(rgba(191,48,37,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(191,48,37,.06) 1px,transparent 1px);
+  --ds-grid-size:44px 44px;
+  --ds-divider-h:72px;
+  --ds-icon-tint:brightness(0) saturate(100%) invert(24%) sepia(63%) saturate(2600%) hue-rotate(354deg) brightness(92%) contrast(98%); /* recolors source icons -> crimson accent hue */
+}
+
+/* =====================================================================================
+   .surface-dark - the DARK-GROUND flip. Re-points the ground + ink role tokens to the
+   warm near-black so any section/card wrapped in .surface-dark inverts correctly. Hexes
+   here are TOKEN VALUES (allowed), never consuming-rule literals.
+   ===================================================================================== */
+.surface-dark{
+  /* SURFACE */
+  --ds-bg-surface:var(--ds-primary-deep); /* #1C1512 warm near-black ground */
+  --ds-bg-surface-2:#26201C;              /* lifted warm dark - cards on the dark ground */
+  --ds-bg-warm:#322824;                   /* deeper warm band on dark */
+  /* INK */
+  --ds-ink:var(--ds-ink-on-dark);         /* body flips to warm near-white */
+  --ds-ink-heading:var(--ds-ink-on-dark); /* headings flip light so they read on dark */
+  --ds-ink-soft:#B8A99B;                  /* muted warm light - 7.9:1 on the dark ground PASS */
+  /* ACCENT - small accent text/foreground flips to the LIGHT accent so it reads on dark */
+  --ds-accent-ink:var(--ds-accent-light);
+  --ds-accent-deep:var(--ds-accent-light);
+  /* LINE */
+  --ds-line:rgba(251,243,233,.14);        /* hairline on dark */
+  --ds-hairline:rgba(251,243,233,.12);
+  /* SHADOW - deeper on the dark ground; glass fill re-tuned dark */
+  --ds-shadow-card:0 2px 10px rgba(0,0,0,.34),0 16px 44px rgba(0,0,0,.44);
+  --ds-shadow-lift:0 20px 56px rgba(0,0,0,.5);
+  --ds-glass-bg:rgba(0,0,0,.5);
+  color:var(--ds-ink);
+  background:var(--ds-bg-surface);
+}
+
+/* Global bindings (var() only - ZERO hardcoded hex in any consuming rule) */
+body{font-family:var(--ds-font-body);color:var(--ds-ink);background:var(--ds-bg-surface);}
+h1,h2,h3{font-family:var(--ds-font-display);color:var(--ds-ink-heading,var(--ds-primary-deep));}
